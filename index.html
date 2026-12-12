@@ -46,7 +46,9 @@ h1 .jd{display:block;font:400 1.08em/1.25 "Pacifico",cursive;color:var(--ink);le
 .bat i{display:block;height:100%;border-radius:3px;background:#2f9c84;min-width:3px}
 .bat.mid i{background:#e8a33a}.bat.hi i{background:#d6336c}
 .bat em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 11px sans-serif;font-style:normal;color:#222;text-shadow:0 0 3px #fff}
-.tb.send{border-color:#2f9c84;color:#2f9c84}
+.tb.send{background:linear-gradient(135deg,#3b82f6,#1d4ed8);border:0;color:#fff;font-size:19px;font-weight:700;padding:12px 30px;border-radius:999px;box-shadow:0 4px 14px rgba(29,78,216,.35);letter-spacing:.5px;transition:transform .15s,box-shadow .15s}
+.tb.send:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(29,78,216,.45);background:linear-gradient(135deg,#4f8ff7,#2459e6)}
+.tb.send:active{transform:translateY(0)}
 .adminrun{display:block;margin:6px 0 0 auto;background:none;border:0;color:#e03131;font:400 17px "Jua",sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .admin-link{display:block;width:max-content;margin:26px auto 0;padding:10px 26px;border-radius:999px;border:2px solid #4a4a4a;color:#4a4a4a;font:400 17px "Jua",sans-serif;text-decoration:none}
 .adm{max-width:1100px;margin:0 auto;padding:10px max(4vw,16px) 80px}
@@ -376,7 +378,7 @@ body[data-view=group] .home{display:none}
    <span class="gbadge" id="gb"></span>
    <button class="tb" id="copy">전체 복사</button>
    <button class="tb" id="dl">Word · 인쇄</button>
-   <button class="tb send" id="send">보내기</button>
+   <button class="tb send" id="send">📤 보내기</button>
    <button class="tb pri ai" id="review">chatbot 전체 검토</button>
    <button class="tb wipe" id="wipe">우리 조 전체 지우기</button>
    <span class="meter" aria-label="작성 진행률"><i><b id="barI" style="width:0"></b></i><span id="pct">0%</span></span>
