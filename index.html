@@ -518,7 +518,23 @@ let unlocked=null;try{unlocked=sessionStorage.getItem('swp.unlock')}catch(e){}
 function setUnlock(g){unlocked=g;try{g?sessionStorage.setItem('swp.unlock',g):sessionStorage.removeItem('swp.unlock')}catch(e){}}
 function askPw(g){$('#mdT').textContent=`${GN(g)} 비밀번호`;$('#mdB').innerHTML=`<form id="pwf" class="pwf"><label for="pw">${GN(g)} 조원만 들어갈 수 있어요. 비밀번호를 넣어 주세요.</label><input id="pw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="pwe" id="pwe" role="alert"></p></form>`;
  setBtns([['취소',()=>{close();location.hash=''}],['들어가기',()=>$('#pwf').requestSubmit(),1]]);$('#ov').classList.add('on');setTimeout(()=>$('#pw').focus(),30);
- $('#pwf').onsubmit=e=>{e.preventDefault();const v=$('#pw').value.trim().toLowerCase();if(hs('swp:'+g+':'+v)===PWH[g]){setUnlock(g);close();route()}else{$('#pwe').textContent='비밀번호가 맞지 않아요. 다시 확인해 주세요.';$('#pw').select()}}}
+ $('#pwf').onsubmit=e=>{e.preventDefault();const v=$('#pw').value.trim().toLowerCase();if(hs('swp:'+g+':'+v)===PWH[g]){try{sessionStorage.setItem('swp.pw.'+g,v)}catch(e){}setUnlock(g);close();route()}else{$('#pwe').textContent='비밀번호가 맞지 않아요. 다시 확인해 주세요.';$('#pw').select()}}}
+/* ---------- Supabase 저장소 (클로드 밖: Vercel) ---------- */
+const SB_URL='https://zdzhfnrtvwlzwtzixtgc.supabase.co',SB_KEY='sb_publishable_FnOpPQetfepSNS4CCTS7oA_i52RS4QW';
+const sbPw=g=>{try{return sessionStorage.getItem('swp.pw.'+g)||''}catch(e){return ''}};
+async function sbRpc(fn,body){const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:SB_KEY,'Content-Type':'application/json'},body:JSON.stringify(body)});
+ if(!r.ok){const t=await r.text().catch(()=>'');const e=new Error(t||('HTTP '+r.status));if(r.status===400||r.status===401||r.status===403||/denied/.test(t))e.code='permission_denied';throw e}return r.json()}
+function sbDb(){const q=new Map();let qt=0,qp=null;
+ const send=()=>{const items=[...q.entries()];q.clear();const res=qp;qp=null;const by={};items.forEach(([gk,v])=>{const[g,k]=gk.split('|');(by[g]=by[g]||{})[k]=v});
+  Promise.all(Object.entries(by).map(([g,patch])=>sbRpc('save_group',{p_gid:g,p_pw:sbPw(g),p_patch:patch}))).then(res.ok,res.no)};
+ return {doc(path){const m=path.match(/^groups\/([^/]+)\/d\/(.+)$/);return {set(val){q.set(m[1]+'|'+m[2],val);if(!qp){let ok,no;const pr=new Promise((a,b)=>{ok=a;no=b});qp={pr,ok,no}}const pr=qp.pr;clearTimeout(qt);qt=setTimeout(send,0);return pr}}},
+  collection(path){const g=path.split('/')[1];return {onSnapshot(cb,err){let stop=false,last=null,first=true,tm=0;
+   const tick=async()=>{if(stop)return;try{const r=await sbRpc('get_group',{p_gid:g,p_pw:sbPw(g)});if(stop)return;if(r==null){const e=new Error('denied');e.code='permission_denied';throw e}
+     if(r.at!==last){last=r.at;const data=r.data||{};cb({docs:Object.entries(data).map(([id,v])=>({id,data:()=>v}))});
+      if(first&&D[g]){const has=new Set(Object.keys(data)),ks=[];Object.entries(D[g].f||{}).forEach(([k,v])=>{if(filled(v)&&!has.has('f_'+k))ks.push('f_'+k)});Object.entries(D[g]).forEach(([k,v])=>{if(k!=='f'&&!has.has(k)&&v!=null&&v!==''&&!(Array.isArray(v)&&!v.length))ks.push(k)});if(ks.length){ks.forEach(k=>pend.set(g+'|'+k,true));flush()}}}
+     first=false}catch(e){if(first&&err)err(e)}
+    if(!stop)tm=setTimeout(tick,document.hidden?15000:3000)};
+   tick();return ()=>{stop=true;clearTimeout(tm)}}}}}}
 let unsub=null;
 function subscribe(){if(typeof unsub==='function')try{unsub()}catch(e){}unsub=null;if(!db||!cur)return;const g=cur;
  const to=setTimeout(()=>{if(!live)$('#st').textContent='서버 응답이 늦어요 · 이 브라우저에는 저장돼요'},10000);
@@ -1481,7 +1497,7 @@ if(window.claude?.use){
  claude.use('downloads').then(d=>{if(d)dls=d}).catch(()=>{});
  claude.use('db').then(x=>{if(!x){if(cur)$('#st').textContent='로그인하지 않아 이 브라우저에만 저장돼요';return}db=x;
   subscribe()}).catch(()=>{});
-}
+}else{db=sbDb();if(cur){if(!sbPw(cur)){setUnlock(null);route()}else subscribe()}}
 }
 </script>
 </body>
