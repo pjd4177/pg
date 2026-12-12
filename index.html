@@ -56,6 +56,7 @@ h1 .jd{display:block;font:400 1.08em/1.25 "Pacifico",cursive;color:var(--ink);le
 .adm table{width:100%;border-collapse:collapse;font-size:14.5px}.adm td{padding:7px 6px;border-top:1px solid var(--ln);vertical-align:middle}
 .adm td.ab{text-align:right;white-space:nowrap}.adm td.ab button{margin-left:6px}
 .adm .none{color:var(--mut);font-size:14px}
+.dchips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}.dchip{border:1.5px solid var(--ln);background:#fff;border-radius:999px;padding:7px 16px;font:400 16px "Jua",sans-serif;color:#555;cursor:pointer}.dchip small{color:var(--acc);margin-left:3px}.dchip.on{background:var(--acc);border-color:var(--acc);color:#fff}.dchip.on small{color:#fff}
 .runst{font-size:15px;line-height:1.7}.runst b{color:var(--acc)}
 .wrap{max-width:1100px;margin:0 auto;display:block;padding:0 max(4vw,16px) 90px}
 nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;background:var(--bg);border-bottom:1.5px solid var(--ln);margin:0 calc(-1*max(4vw,16px)) 24px;padding:10px max(4vw,16px);scrollbar-width:thin}
@@ -581,21 +582,29 @@ async function sendAdmin(quiet){if(!cur)return false;const g=cur;if(!isSb()){toa
  catch(e){toast(/submit_group|404|Could not find/i.test(e.message||'')?'관리자 보관함이 아직 준비되지 않았어요 (Supabase SQL 실행 필요)':'보내지 못했어요. 잠시 후 다시 눌러 주세요.');return false}}
 $('#send').onclick=()=>{if(!cur)return;modal('관리자에게 보내기',`${GN(cur)}의 지금 내용을 인쇄 파일로 만들어 관리자에게 보내요. 보낸 파일은 나중에 우리 조 내용을 지워도 관리자 화면에 남아요. 여러 번 보내면 모두 보관돼요.`,[['취소',close],['보내기',()=>{close();sendAdmin()},1]])};
 /* 관리자 화면 */
-let admList=[];
+let admList=[],admDate='';
+const kday=t=>{try{return new Date(t).toLocaleDateString('sv-SE',{timeZone:'Asia/Seoul'})}catch(e){return String(t).slice(0,10)}};
+const kdayL=d=>{const [y,m,dd]=d.split('-').map(Number);const w='일월화수목금토'[new Date(y,m-1,dd).getDay()];return `${m}월 ${dd}일 (${w})`};
+const admShown=()=>admDate?admList.filter(x=>kday(x.at)===admDate):admList;
 const kst=t=>{try{return new Date(t).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return t}};
 async function renderAdmin(){document.body.dataset.view='home';$('#sub').textContent='관리자 · 조별로 보낸 프로포절 보관함';
- $('#home').innerHTML=`<div class="adm"><div class="ah"><h2>관리자</h2><button class="tb" data-adm="all">1~12조 최신본 한꺼번에 보기</button><button class="tb" data-adm="reload">새로고침</button><button class="tb" data-adm="out">나가기</button></div><div id="admL"><div class="empty">불러오는 중…</div></div></div>`;
+ $('#home').innerHTML=`<div class="adm"><div class="ah"><h2>관리자</h2><button class="tb" data-adm="all">1~12조 최신본 한꺼번에 보기</button><button class="tb" data-adm="reload">새로고침</button><button class="tb" data-adm="out">나가기</button></div><div class="dchips" id="admD"></div><div id="admL"><div class="empty">불러오는 중…</div></div></div>`;
  batRefresh();
  try{admList=await sbRpc('admin_list',{p_pw:admPw()})||[]}catch(e){$('#admL').innerHTML=`<div class="empty">${/admin_list|404|Could not find/i.test(e.message||'')?'관리자 보관함이 아직 준비되지 않았어요. Supabase에서 관리자용 SQL을 실행해 주세요.':'불러오지 못했어요. 인터넷 연결을 확인해 주세요.'}</div>`;return}
- $('#admL').innerHTML=GROUPS.map(g=>{const xs=admList.filter(x=>x.gid===g);return `<div class="ag"><h3><a href="#${g}" style="color:inherit">${GN(g)}</a> <small style="font-size:14px;color:var(--mut)">${xs.length?`보낸 파일 ${xs.length}개`:''}</small></h3>${xs.length?`<table>${xs.map((x,i)=>`<tr><td>${i===0?'<b style="color:#2f9c84">최신</b> ':''}${esc(x.title||'제목 없음')}</td><td style="color:var(--mut);white-space:nowrap">${kst(x.at)}</td><td class="ab"><button class="mini" data-adm="view" data-id="${x.id}">보기·인쇄</button><button class="mini" data-adm="word" data-id="${x.id}">Word</button><button class="mini" data-adm="del" data-id="${x.id}">삭제</button></td></tr>`).join('')}</table>`:'<p class="none">아직 보낸 파일이 없어요.</p>'}</div>`}).join('')}
+ admPaint()}
+function admPaint(){const days=[...new Set(admList.map(x=>kday(x.at)))].sort().reverse();if(admDate&&!days.includes(admDate))admDate='';
+ $('#admD').innerHTML=days.length?`<button class="dchip${admDate?'':' on'}" data-adm="day" data-day="">전체 <small>${admList.length}</small></button>`+days.map(d=>`<button class="dchip${d===admDate?' on':''}" data-adm="day" data-day="${d}">${kdayL(d)} <small>${admList.filter(x=>kday(x.at)===d).length}</small></button>`).join(''):'';
+ const L=admShown(),bt=$('[data-adm="all"]');if(bt)bt.textContent=admDate?`${kdayL(admDate)} 1~12조 한꺼번에 보기`:'1~12조 최신본 한꺼번에 보기';
+ $('#admL').innerHTML=GROUPS.map(g=>{const xs=L.filter(x=>x.gid===g);return `<div class="ag"><h3><a href="#${g}" style="color:inherit">${GN(g)}</a> <small style="font-size:14px;color:var(--mut)">${xs.length?`보낸 파일 ${xs.length}개`:''}</small></h3>${xs.length?`<table>${xs.map((x,i)=>`<tr><td>${i===0?'<b style="color:#2f9c84">최신</b> ':''}${esc(x.title||'제목 없음')}</td><td style="color:var(--mut);white-space:nowrap">${kst(x.at)}</td><td class="ab"><button class="mini" data-adm="view" data-id="${x.id}">보기·인쇄</button><button class="mini" data-adm="word" data-id="${x.id}">Word</button><button class="mini" data-adm="del" data-id="${x.id}">삭제</button></td></tr>`).join('')}</table>`:`<p class="none">${admDate?'이 날 보낸 파일이 없어요.':'아직 보낸 파일이 없어요.'}</p>`}</div>`}).join('')}
 async function admGet(id){return sbRpc('admin_get',{p_pw:admPw(),p_id:Number(id)})}
 $('#home').addEventListener('click',async e=>{const b=e.target.closest('[data-adm]');if(!b)return;const a=b.dataset.adm,id=b.dataset.id;
  if(a==='reload')return renderAdmin();
+ if(a==='day'){admDate=b.dataset.day;admPaint();return}
  if(a==='out'){location.hash='';return}
  if(a==='view'||a==='word'){b.disabled=true;try{const m=await admGet(id);if(!m||!m.B)throw 0;if(a==='view')openPV(null,{B:m.B,title:m.title,fn:m.fn});else{await prepFigs(m.B);await dlSave({filename:(m.fn||'프로포절')+'.docx',data:zipStore(docxFiles(m.B,m.title||'사업계획서'))});toast('Word 파일을 저장했어요')}}catch(_){toast('파일을 열지 못했어요')}b.disabled=false;return}
  if(a==='del'){modal('보낸 파일 삭제','이 파일을 관리자 보관함에서 지울까요? 지우면 되돌릴 수 없어요.',[['취소',close],['지우기',async()=>{close();try{await sbRpc('admin_delete',{p_pw:admPw(),p_id:Number(id)});toast('지웠어요');renderAdmin()}catch(_){toast('지우지 못했어요')}},1]]);return}
- if(a==='all'){const last=GROUPS.map(g=>admList.find(x=>x.gid===g)).filter(Boolean);if(!last.length){toast('보낸 파일이 없어요');return}b.disabled=true;
-  try{const ms=await Promise.all(last.map(x=>admGet(x.id)));const B=[];ms.forEach((m,i)=>{if(!m||!m.B)return;if(B.length)B.push({t:'pb'});B.push(...m.B)});openPV(null,{B,title:'1~12조 프로포절 모음',fn:'1~12조_프로포절_모음'})}catch(_){toast('불러오지 못했어요')}b.disabled=false}});
+ if(a==='all'){const last=GROUPS.map(g=>admShown().find(x=>x.gid===g)).filter(Boolean);if(!last.length){toast('보낸 파일이 없어요');return}b.disabled=true;
+  try{const ms=await Promise.all(last.map(x=>admGet(x.id)));const B=[];ms.forEach((m,i)=>{if(!m||!m.B)return;if(B.length)B.push({t:'pb'});B.push(...m.B)});openPV(null,{B,title:admDate?`${kdayL(admDate)} 1~12조 프로포절 모음`:'1~12조 프로포절 모음',fn:(admDate?admDate+'_':'')+'1~12조_프로포절_모음'})}catch(_){toast('불러오지 못했어요')}b.disabled=false}});
 function admBtns(){const on=admPw()===ADMIN_PW,r=$('#admRun');if(r){r.textContent=on?'관리자 실행 중 · 해제':'관리자로 실행하기';r.classList.toggle('on',on)}}
 $('#admRun').onclick=()=>{if(admPw()===ADMIN_PW){try{sessionStorage.removeItem('swp.admin')}catch(e){}admBtns();toast('관리자 실행을 해제했어요');if(location.hash==='#admin')location.hash='';else if(cur&&!(()=>{try{return sessionStorage.getItem('swp.pw.'+cur)}catch(e){}})()){setUnlock(null);location.hash=''}return}
  askCode('관리자로 실행하기','관리자 비밀번호를 넣으면 1~12조를 비밀번호 없이 열 수 있어요.',v=>{try{sessionStorage.setItem('swp.admin',v)}catch(e){}admBtns();toast('관리자 실행 중이에요. 모든 조를 비밀번호 없이 열 수 있어요.');if(cur)subscribe()})};
