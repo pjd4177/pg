@@ -230,7 +230,7 @@ $('#bSnd').onclick=()=>{snd=!snd;$('#bSnd').textContent=snd?'소리 켬':'소리
 
 /* =============== 캐릭터 (모두 새로 만든 말랑 친구들) =============== */
 const CH={
- torong:{name:'토롱',body:'#FFFBF6',ear:'bunny',earIn:'#FFC2D1',acc:['starpin'],col:'#E8608C'},
+ torong:{name:'토돌',body:'#FFFBF6',ear:'bunny',earIn:'#FFC2D1',acc:['starpin'],col:'#E8608C'},
  kong:{name:'콩떡',body:'#FFFFFF',ear:'round',earIn:'#F8C9BE',acc:['spot','leafpin'],col:'#B07C5B'},
  mong:{name:'몽실',body:'#FFF0E2',ear:'sheep',earIn:'#FFCFC0',acc:['wool','bow'],col:'#8A6FD1'},
  ppo:{name:'뽀야',body:'#FFF2A8',ear:'none',acc:['tuft','beak','note'],col:'#D99A1E'},
@@ -424,8 +424,8 @@ const STAGES=[
 { title:'친구들이 모였어요', sub:'조 이름 짓기 · 대상과 문제 정하기', bg:'meadow', len:2100, seed:1,
   chat:['오늘 날씨 최고!','두근두근','친구들은 어디 있지?'],
   objs:[
-   {id:'sign1',x:330,prop:c=>board(330,'새싹 마을',['← → 걸어요','스페이스로 이야기해요','오른쪽으로 쭉!']),label:'안내판',run:async()=>{await say([['torong','안녕! 나는 <b>토롱</b>이야. 오늘 친구들과 사회복지 사업을 만들러 왔어!'],['torong','오른쪽으로 걸어가면 친구들이 기다리고 있대. 가 보자!']])}},
-   {id:'gm',x:700,k:'grandma',label:'솜 할머니',amb:['꽃이 예쁘지?','어서 오렴~'],run:async()=>{await say([['grandma','어서 오렴, 토롱아. 친구들이 저 앞 돗자리에서 기다리더구나.'],['grandma','좋은 사업은 사람들 이야기를 잘 듣는 데서 시작한단다. 호호.']])}},
+   {id:'sign1',x:330,prop:c=>board(330,'새싹 마을',['← → 걸어요','스페이스로 이야기해요','오른쪽으로 쭉!']),label:'안내판',run:async()=>{await say([['torong','안녕! 나는 <b>토돌</b>이야. 오늘 친구들과 사회복지 사업을 만들러 왔어!'],['torong','오른쪽으로 걸어가면 친구들이 기다리고 있대. 가 보자!']])}},
+   {id:'gm',x:700,k:'grandma',label:'솜 할머니',amb:['꽃이 예쁘지?','어서 오렴~'],run:async()=>{await say([['grandma','어서 오렴, 토돌아. 친구들이 저 앞 돗자리에서 기다리더구나.'],['grandma','좋은 사업은 사람들 이야기를 잘 듣는 데서 시작한단다. 호호.']])}},
    {id:'meet',x:1250,need:1,label:'친구들과 모이기',prop:c=>mat(1250),run:meet1,hideAfter:true}
   ],
   draw(){decorOutdoor(this.len,1);if(!followOn){[['kong',1170],['mong',1250],['ppo',1330]].forEach(([k,x],i)=>drawChar(k,x,GY-8,{wave:Math.sin(T*2+i)>.3,ph:i,flip:true}))}}
@@ -506,7 +506,7 @@ function heart(x,y){c.save();c.translate(x,y);c.scale(.8,.8);c.beginPath();c.mov
 /* =============== 스테이지 스크립트 =============== */
 async function meet1(){
  scene={};
- await say([['kong','토롱아! 여기야 여기~ 우리 같은 조 됐어!'],['torong','와아! 콩떡, 몽실, 뽀야! 반가워!'],['mong','우리 조 이름부터 정하자. 넷이 함께 쓸 이름!'],['ppo','귀엽고 힘이 나는 이름이면 좋겠어, 삐약!']]);
+ await say([['kong','토돌아! 여기야 여기~ 우리 같은 조 됐어!'],['torong','와아! 콩떡, 몽실, 뽀야! 반가워!'],['mong','우리 조 이름부터 정하자. 넷이 함께 쓸 이름!'],['ppo','귀엽고 힘이 나는 이름이면 좋겠어, 삐약!']]);
  const r=await ask('torong','어떤 조 이름이 좋을까?',['말랑 새싹단','두근두근 복지단','반짝 연구소','내가 직접 지을래'],true);
  S.team=r.v;save();yay();
  await say([['torong',`좋아! 우리는 이제 <b>「${S.team}」</b>이야! 야호~!`]]);
