@@ -31,6 +31,7 @@ h1 .jd{display:block;font:400 1.08em/1.25 "Pacifico",cursive;color:var(--ink);le
 .tools{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:8px}
 .tools select{min-height:44px;border:1.5px solid var(--acc);border-radius:999px;padding:0 14px;background:var(--bg);max-width:min(100%,340px)}
 .tb{min-height:44px;padding:0 16px;border-radius:999px;border:1.5px solid var(--ln);background:var(--bg)}
+#dl.lockd{opacity:.5;border-style:dashed}#dl.lockd::before{content:'🔒 '}
 .tb:hover{border-color:var(--acc)}
 .tb.pri{background:var(--acc);border-color:var(--acc);color:#fff}
 .meter{display:flex;align-items:center;gap:10px;margin-left:auto;font:400 18px "Jua",sans-serif;color:var(--acc)}
@@ -580,10 +581,12 @@ setInterval(batRefresh,60000);
 /* 보내기: 지금 내용을 인쇄 파일(문서 모델)로 만들어 관리자 보관함에 따로 저장 */
 function snapModel(){const keys=proseKeys(P()),sig=JSON.stringify(keys);const pro=proCache&&proCache.g===cur&&proCache.sig===sig?proCache.pro:(Object.keys(keys).length?localPro(keys):null);
  const B=docModel(pro);return JSON.parse(JSON.stringify(B,(k,v)=>k==='png'||k==='rid'||k==='pid'?undefined:v))}
+const sentKey=g=>'swp.sent.'+g;function isSent(g){try{return !!localStorage.getItem(sentKey(g))}catch(e){return false}}
+function updDl(){const b=$('#dl');if(!b)return;const on=!!cur&&!isSent(cur);b.classList.toggle('lockd',on);b.title=on?'먼저 보내기를 누르면 Word · 인쇄를 할 수 있어요':''}
 async function sendAdmin(quiet){if(!cur)return false;const g=cur;if(!isSb()){toast('관리자 보내기는 Vercel 앱(인터넷 연결)에서만 돼요');return false}
  try{await flush()}catch(e){}
  const B=snapModel(),f=P().f,title=(f.name||'제목 없는 프로포절'),fn=docFn('x').slice(0,-2);
- try{await sbRpc('submit_group',{p_gid:g,p_pw:sbPw(g),p_title:title,p_model:{B,title,fn,team:f.team||'',members:f.members||''}});batRefresh();if(!quiet)toast(`${GN(g)} 프로포절을 관리자에게 보냈어요`);return true}
+ try{await sbRpc('submit_group',{p_gid:g,p_pw:sbPw(g),p_title:title,p_model:{B,title,fn,team:f.team||'',members:f.members||''}});batRefresh();try{localStorage.setItem(sentKey(g),String(Date.now()))}catch(e){}updDl();if(!quiet)toast(`${GN(g)} 프로포절을 관리자에게 보냈어요. 이제 Word · 인쇄를 할 수 있어요`);return true}
  catch(e){toast(/submit_group|404|Could not find/i.test(e.message||'')?'관리자 보관함이 아직 준비되지 않았어요 (Supabase SQL 실행 필요)':'보내지 못했어요. 잠시 후 다시 눌러 주세요.');return false}}
 $('#send').onclick=()=>{if(!cur)return;modal('관리자에게 보내기',`${GN(cur)}의 지금 내용을 인쇄 파일로 만들어 관리자에게 보내요. 보낸 파일은 나중에 우리 조 내용을 지워도 관리자 화면에 남아요. 여러 번 보내면 모두 보관돼요.`,[['취소',close],['보내기',()=>{close();sendAdmin()},1]])};
 /* 관리자 화면 */
@@ -651,7 +654,7 @@ function route(){const h=location.hash.slice(1);let g=GROUPS.includes(h)?h:null;
  if(!g&&unlocked)setUnlock(null);
  if(g&&unlocked!==g&&admPw()===ADMIN_PW)setUnlock(g);
  if(g&&unlocked!==g){cur=null;document.body.dataset.view='home';renderHome();$('#st').textContent='';if(typeof unsub==='function')try{unsub()}catch(e){}unsub=null;askPw(g);return}
- const changed=g!==cur;cur=g;document.body.dataset.view=cur?'group':'home';if(changed){live=false;subscribe();if(cur){try{secOn=sessionStorage.getItem('swp.sec.'+cur)||'name'}catch(e){secOn='name'}}}
+ const changed=g!==cur;cur=g;setTimeout(updDl,0);document.body.dataset.view=cur?'group':'home';if(changed){live=false;subscribe();if(cur){try{secOn=sessionStorage.getItem('swp.sec.'+cur)||'name'}catch(e){secOn='name'}}}
  if(cur){badge();$('#gb').style.setProperty('--t',TINT[GROUPS.indexOf(cur)]);$('#sub').textContent=`${GN(cur)} 프로포절 · 공동모금회 서식대로 차근차근`;render()}
  else{$('#sub').textContent='집단프로그램 수업 · 우리 조를 골라 들어가요';renderHome()}
  if(live)$('#st').textContent=stLive();scrollTo(0,0)}
@@ -1591,6 +1594,7 @@ function openPV(pro,opt={}){const B=opt.B||docModel(pro),TT=opt.title||docTitle(
  $('#pvP').onclick=()=>{try{window.print()}catch(e){toast('이 화면에서는 인쇄 창을 열 수 없어요. "인쇄용 파일 저장"으로 저장한 뒤 열어서 인쇄해 주세요.')}};
  $('#pvX').onclick=()=>{w.remove();document.body.classList.remove('pv-on');window.onresize=null}}
 $('#dl').onclick=async()=>{if(!cur)return;const g=cur;
+ if(!isSent(g)){modal('먼저 보내기를 눌러 주세요',`Word · 인쇄는 ${GN(g)}의 프로포절을 관리자에게 보낸 뒤에 할 수 있어요. 지금 보낼까요?`,[['취소',close],['보내고 Word · 인쇄',async()=>{close();const ok=await sendAdmin();if(ok)$('#dl').click()},1]]);return}
  const keys=proseKeys(P()),sig=JSON.stringify(keys);if(proCache&&proCache.g===g&&proCache.sig===sig){openPV(proCache.pro);return}
  if(!Object.keys(keys).length){openPV(null);return}
  if(!sample){openPV(localPro(keys));return}
