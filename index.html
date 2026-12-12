@@ -184,6 +184,7 @@ textarea.aita{background:var(--bg);border-color:color-mix(in srgb,var(--lavi) 30
 .mini:hover{background:var(--accs)}
 @media(max-width:600px){.idl{grid-template-columns:minmax(0,1fr)}}
 .ai-on{display:none}.has-ai .ai-on{display:inline}.has-ai .ai-off{display:none}
+.lh .mini.ai-off{margin-left:auto}
 #nmBox .empty{margin-bottom:18px}
 @media(max-width:600px){.chips{grid-template-columns:minmax(0,1fr)}}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 20px}
@@ -461,7 +462,7 @@ function schDedup(){const p=P();if(!p||!Array.isArray(p.sch))return;const seen=n
 function ganttHTML(){try{schDedup()}catch(e){}const d=P().sch,st=Number(P().schStart)||1;return `<div class="lh"><h3>간트차트</h3><button class="ai cbb" data-ais>chatbot</button></div>${tipH('"5번에서 불러오기"를 누르면 5번 사업내용의 사업명과 실행일을 보고 칸이 자동으로 체크돼요. 실행일이 "상시"면 모든 달, "3월"·"3~5월"이면 그 달만 체크돼요. 칸을 눌러 직접 고칠 수도 있어요. chatbot과 불러오기는 표를 새로 만들어서 줄이 늘어나지 않아요. 다른 일정을 더 넣고 싶으면 맨 아래 "+ 추진 내용 추가"로 직접 써요.')}<div class="gtool"><label for="gst">사업 시작 월</label><select id="gst" class="in" data-p="S">${Array.from({length:12},(_,i)=>`<option value="${i+1}" ${st===i+1?'selected':''}>${i+1}월</option>`).join('')}</select><button class="mini" data-fromprog>5번에서 불러오기</button></div><div class="scroll g"><table><thead><tr><th style="text-align:left">추진 내용</th>${Array.from({length:12},(_,i)=>`<th>${MON(i)}월</th>`).join('')}<th></th></tr></thead><tbody>${d.map((r,i)=>`<tr data-row="${i}"><td><input type="text" data-p="G:${i}:task" aria-label="추진 내용" placeholder="추진 내용" value="${esc(r.task)}"></td>${r.m.map((on,m)=>`<td class="${barC(r.m,m)}"><label class="mc"><input type="checkbox" data-p="G:${i}:${m}" ${on?'checked':''} aria-label="${esc(r.task)} ${MON(m)}월"><span></span></label></td>`).join('')}<td><button class="del" data-del="sch:${i}" aria-label="행 삭제">×</button></td></tr>`).join('')}</tbody></table></div>${d.length?'':'<div class="empty">추진 내용을 추가하거나 "5번에서 불러오기"를 눌러요.</div>'}<button class="add" data-add="sch">+ 추진 내용 추가</button>`}
 function barRow(i){const tr=document.querySelector(`.g tr[data-row="${i}"]`);if(!tr)return;const m=P().sch[i].m;tr.querySelectorAll('td').forEach((td,j)=>{if(j>0&&j<=12)td.className=barC(m,j-1)})}
 
-function namesHTML(){const n=P().names||[],cur_=P().f.name||'';return `<div class="lh"><h3>사업명 후보 20개</h3><button class="ai cbb" data-names>chatbot</button></div>${nmBusy?'<div class="empty">사업명을 짓는 중이에요… 잠시만요</div>':n.length?`<div class="chips">${n.map((x,i)=>`<button class="chip${x===cur_?' on':''}" data-pick="${i}"><em>${i+1}</em>${esc(x)}</button>`).join('')}</div><p class="tip">마음에 드는 사업명을 누르면 아래 사업명 칸에 들어가요. 들어간 뒤 고쳐 써도 돼요.</p>`:`<div class="empty"><span class="ai-on">대상, 현재 주요 문제, 희망하는 변화(기대효과)를 모두 쓰면 사업명 후보 20개가 바로 나와요.</span><span class="ai-off">claude.ai에 로그인한 화면에서 chatbot이 사업명 후보 20개를 만들어 줘요.</span></div>`}`}
+function namesHTML(){const n=P().names||[],cur_=P().f.name||'';return `<div class="lh"><h3>사업명 후보 20개</h3><button class="ai cbb" data-names>chatbot</button><button class="mini ai-off" data-names-local>${n.length?'다른 후보 보기':'후보 20개 만들기'}</button></div>${nmBusy?'<div class="empty">사업명을 짓는 중이에요… 잠시만요</div>':n.length?`<div class="chips">${n.map((x,i)=>`<button class="chip${x===cur_?' on':''}" data-pick="${i}"><em>${i+1}</em>${esc(x)}</button>`).join('')}</div><p class="tip">마음에 드는 사업명을 누르면 아래 사업명 칸에 들어가요. 들어간 뒤 고쳐 써도 돼요.</p>`:`<div class="empty"><span class="ai-on">대상, 현재 주요 문제, 희망하는 변화(기대효과)를 모두 쓰면 사업명 후보 20개가 바로 나와요.</span><span class="ai-off">대상, 현재 주요 문제, 희망하는 변화(기대효과)를 모두 쓰면 사업명 후보 20개가 바로 나와요.</span></div>`}`}
 function needMig(){const f=P().f;if(!f)return;NEED.forEach(g=>g.items.forEach(it=>{if(it.k==='n23')return;const k=it.k+'_ai',v=String(f[k]||'');if(!/실습용 모의|본 조사\(/.test(v))return;const tag=/^\s*질적 조사/.test(v)?'질적 조사':'탐색적 욕구조사';if(!String(f.n23_ai||'').includes('['+tag+']'))n23Put(tag,v);f[k]='';touch('f_'+k)}))}
 function needHTML(){try{needMig()}catch(e){}const f=P().f;return NEED.map(g=>`<h3 class="sub2">${g.h}</h3>${g.items.map(it=>`<div class="fld">${it.t?`<div class="fl"><label for="f-${it.k}">${it.t}</label></div>`:''}${tipH(it.tip)}<textarea id="f-${it.k}" data-p="F:${it.k}" aria-label="${it.t||g.h}" placeholder="우리 조가 조사하고 생각한 내용을 써요">${esc(f[it.k]??'')}</textarea>${it.ai?`<div class="aibox"><div class="fl cbr"><button class="ai cbb" data-aw="${it.k}">chatbot</button></div><textarea id="f-${it.k}_ai" data-p="F:${it.k}_ai" class="aita" aria-label="${it.t||g.h} chatbot" placeholder="오른쪽 위 chatbot 버튼을 누르면 여기에 채워져요. 참고해서 위 칸에 우리 말로 옮겨 써요.">${esc(f[it.k+'_ai']??'')}</textarea><p class="ain">chatbot이 쓴 통계·수치·연구는 원자료(통계청 KOSIS, 정부 보고서 등)에서 꼭 확인하고 출처를 적어요.</p></div>`:''}</div>`).join('')}`).join('')+n90HTML()}
 function ideasHTML(){const d=P().ideas||[];return `<div class="ideas"><div class="lh"><h3>세부프로그램 예시</h3><button class="ai cbb" data-ideas>chatbot</button></div>${idBusy?'<div class="empty">사업을 떠올리는 중이에요… 잠시만요</div>':d.length?`<div class="idl">${d.map((x,i)=>`<div class="idc"><b>${i+1}. ${esc(x.name)}</b><p>${esc(x.desc)}</p></div>`).join('')}</div>`:`<div class="empty"><span class="ai-on">chatbot을 누르면 우리 조의 구상에 맞는 세부프로그램 예시가 나와요. 2번의 5) 차별성과 기대효과를 쓰면 자동으로도 나와요.</span><span class="ai-off">claude.ai에 로그인한 화면에서 chatbot이 사업 목록을 만들어 줘요.</span></div>`}</div>`}
@@ -548,6 +549,7 @@ $('#form').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  if(b.dataset.add){const L=b.dataset.add;p[L].push(L==='sch'?{task:'',m:Array(12).fill(false)}:L==='bud'?{kwan:'사업비'}:{});touch(L);rr();const sec=document.querySelector(`[data-add="${L}"]`).closest('section');(L==='sch'?[...sec.querySelectorAll('.g tbody tr')].at(-1)?.querySelector('input'):sec.querySelector(`[data-p^="L:${L}:${p[L].length-1}:"]`))?.focus()}
  else if(b.dataset.del){const[L,i]=b.dataset.del.split(':');const g=cur,[r]=p[L].splice(i,1);touch(L);rr();toast('한 줄을 지웠어요',()=>{if(cur!==g)return;P()[L].splice(i,0,r);touch(L);rr()})}
  else if('names' in b.dataset)genNames();
+ else if('namesLocal' in b.dataset)genNamesLocal(!!(P().names||[]).length);
  else if('svgen' in b.dataset)genSurvey();
  else if('svsend' in b.dataset)svSend(b);
  else if('svres' in b.dataset){svShow=!svShow;svRefresh();if(svShow){$('#svResIn')?.scrollIntoView({behavior:'smooth',block:'start'});const v=P().svy;if(sample&&v&&!(v.ana&&v.ana.sig===svResSig(v)))svAna()}}
@@ -618,7 +620,7 @@ async function genIdeas(){if(!sample||idBusy||!cur)return;const g=cur,p=D[g];if(
  catch(err){toast(err?.code==='rate_limited'?'요청이 많아요. 잠시 후 다시 해 봐요.':'사업 목록을 만들지 못했어요. 다시 해 봐요.')}
  idBusy=false;if(cur===g)refreshIdeas()}
 const nmSig=p=>[p.f.p_target,p.f.p_problem,p.f.p_change].map(x=>String(x||'').trim()).join('|');
-$('#form').addEventListener('focusout',e=>{const k=e.target.dataset?.p||'';if(!/^F:p_/.test(k)||!sample||nmBusy)return;setTimeout(()=>{if(typing()&&/^F:p_/.test(document.activeElement.dataset.p||''))return;const p=P();if(!p||![p.f.p_target,p.f.p_problem,p.f.p_change].every(filled))return;if(nmSig(p)===p.namesFor)return;genNames()},150)});
+$('#form').addEventListener('focusout',e=>{const k=e.target.dataset?.p||'';if(!/^F:p_/.test(k)||nmBusy)return;setTimeout(()=>{if(typing()&&/^F:p_/.test(document.activeElement.dataset.p||''))return;const p=P();if(!p||![p.f.p_target,p.f.p_problem,p.f.p_change].every(filled))return;if(nmSig(p)===p.namesFor)return;sample?genNames():genNamesLocal(false)},150)});
 const svSig=p=>[p.f.p_target,p.f.p_problem,p.f.p_change,p.f.area].map(x=>String(x||'').trim()).join('|');
 let svBusy=false;
 const svHasData=v=>!!(v&&v.qs&&v.qs.some(q=>q.opts.some(o=>filled(o.n))));
@@ -932,6 +934,47 @@ async function ppAna(){const p=P(),g=cur,v=p.pp;if(!sample||ppaBusy||!v)return;c
   P().ppa={sig,at:Date.now(),pre:cl(o.pre),post:cl(o.post),links:(Array.isArray(o.links)?o.links:[]).map(l=>({pre:String(l?.pre||''),post:String(l?.post||''),why:String(l?.why||'')})),measures:(Array.isArray(o.measures)?o.measures:[]).map(x=>({name:String(x?.name||''),text:String(x?.text||'')})),summary:String(o.summary||''),implication:String(o.implication||'')};touch('ppa');ppaBusy=false;ppRefresh()}
  catch(err){ppaBusy=false;ppRefresh();if(cur===g)toast(err?.code==='rate_limited'?'요청이 많아요. 잠시 후 다시 해 봐요.':'내용 분석을 하지 못했어요.')}}
 
+
+/* ---------- Claude 없이 사업명 후보 20개 (규칙 기반) ---------- */
+const NM_TH=[
+ {re:/식사|영양|밥|끼니|결식|식생활|식습관|요리|반찬/,p:'결식',c:'건강한 식생활',w:['든든한 한끼','함께 차리는 밥상','건강 밥상','오늘도 맛있게','한솥밥 식구','밥심 충전소','행복 밥상','건강 한 숟가락','우리 동네 식탁','따뜻한 밥 한 그릇']},
+ {re:/외로|고립|관계|소외|단절|우울|고독|말벗|이웃/,p:'사회적 고립',c:'사회적 관계 회복',w:['다시, 이웃','마음 잇기','온기 나눔','함께라서 좋은 날','손잡고 한걸음','말벗 동행','우리 동네 사랑방','마음 우체통','이웃사촌','따뜻한 동행']},
+ {re:/건강|운동|질병|치매|낙상|체력|만성/,p:'건강 악화',c:'건강 증진',w:['튼튼 백세','건강 한걸음','활력 충전소','오늘도 튼튼','건강 지킴이','걷고 웃고','백세 활력']},
+ {re:/학교|적응|학습|또래|아동|청소년|학생|진로/,p:'학교 부적응',c:'건강한 성장',w:['꿈 자람터','함께 크는 우리','또래랑 한걸음','신나는 배움터','마음 성장 교실','우리들의 놀이터','꿈꾸는 교실']},
+ {re:/안전|사고|화재|응급|위험|가스/,p:'생활 안전 위험',c:'안전한 일상',w:['안전 지킴이','든든 안전망','119 동행','우리집 안전 점검','안심 생활']},
+ {re:/다문화|한부모|가족|부모|양육|자녀|조손/,p:'가족 기능 약화',c:'가족 역량 강화',w:['함께 그리는 가족','무지개 동행','든든한 울타리','우리 가족 한걸음','행복 동행','가족 다리']},
+ {re:/경제|금전|취업|일자리|자립|빈곤|소득/,p:'경제적 어려움',c:'자립 역량 강화',w:['자립 한걸음','내일을 여는 열쇠','든든한 내일','꿈 일터','새 출발']},
+ {re:/디지털|스마트폰|키오스크|정보/,p:'디지털 소외',c:'디지털 역량 강화',w:['스마트 동행','디지털 한걸음','터치로 여는 세상','손안의 세상']},
+ {re:/장애|발달/,p:'일상생활의 어려움',c:'자립생활 역량 강화',w:['나답게 한걸음','함께 서는 날','혼자서도 든든','우리 같이']}];
+const NM_GEN=['함께라서 좋은 날','다시 봄','한걸음 더','든든한 동행','희망 씨앗','우리 함께','오늘부터 1일','행복 플러스','마음 쉼표','같이 가치'];
+const nmJ=x=>{const c=String(x).trim().slice(-1).charCodeAt(0)-0xAC00;return c>=0&&c<=11171?c%28!==0:null};
+const nmP=(x,a,b)=>{const j=nmJ(x);return x+(j==null?a+'('+b+')':j?a:b)};
+function nmClean(x){return String(x||'').split('\n')[0].trim().replace(/[.。!?]+$/,'').replace(/\s+/g,' ')}
+function localNames(p,seed=0){const T0=nmClean(p.f.p_target),P0=nmClean(p.f.p_problem),C0=nmClean(p.f.p_change),all=T0+' '+P0+' '+C0;
+ const pos=t=>{for(const [k,src] of [[0,P0],[1,C0],[2,T0]]){const m=src.match(t.re);if(m)return k*1000+m.index}return 1e9};const th=NM_TH.filter(t=>t.re.test(all)).sort((a,b)=>pos(a)-pos(b)),t1=th[0]||{p:'',c:'',w:[]};
+ const T=T0,Tc=T0.split(' ').slice(-1)[0]||T0,P=P0.length>14||!P0?(t1.p||P0.slice(0,14)):P0,C=C0.length>16||!C0?(t1.c||C0.slice(0,16)):C0;
+ const Pp=/문제$|스트레스$|부적응$|고립$|어려움$|위험$|소외$|악화$|약화$/.test(P)||P.includes(' ')?P:P+' 문제',Pro=(()=>{const c=Pp.slice(-1).charCodeAt(0)-0xAC00,j=c>=0&&c<=11171?c%28:0;return Pp+(j&&j!==8?'으로':'로')})(),Cv=/(강화|증진|향상|형성|회복|개선|적응|해소|섭취|실천)$/.test(C)?C:C+' 증진',Cp=/(강화|증진|향상|형성|회복|개선|적응|해소)$/.test(C)?C:C+' 증진',pg=/역량/.test(C)?'집단상담 프로그램':'역량강화 집단프로그램';
+ let pool=[...new Set([...th.flatMap(t=>t.w),...NM_GEN])];
+ const rnd=(()=>{let x=(seed*9301+49297)%233280||7;return()=>(x=(x*9301+49297)%233280)/233280})();if(seed)pool=pool.map(v=>[rnd(),v]).sort((a,b)=>a[0]-b[0]).map(v=>v[1]);
+ const prog=['집단프로그램','자조모임 프로그램','역량강화 프로그램','통합지원사업','관계망 형성 프로그램','지역사회 연계 프로그램'];
+ const desc=[
+  `${nmP(T+'의 '+C,'을','를')} 위한 집단프로그램`,
+  `${T}의 ${Pp} 해결을 위한 통합지원사업`,
+  `${Pro} 어려움을 겪는 ${T}의 ${nmP(C,'을','를')} 돕는 자조모임 프로그램`,
+  `${Tc}의 ${nmP(C,'을','를')} 위한 ${pg}`,
+  `${T}의 ${nmP(Pp+' 개선','을','를')} 위한 ${C} 지원사업`,
+  `${T}의 ${C} 실천을 위한 지역사회 연계 프로그램`,
+  `${Pp} 해소와 ${nmP(C,'을','를')} 위한 ${Tc} 동행 프로그램`,
+  `${nmP(T,'을','를')} 위한 ${Cp} 프로그램`];
+ const sub=[
+  `${T}의 ${C} 프로그램`,`${T}의 ${Pp} 해소 프로그램`,`${Tc} ${C} 집단프로그램`,`${T} ${Pp} 개선 사업`,
+  `${Tc}의 ${C} 자조모임`,`${T}과 함께하는 ${C} 프로그램`.replace(/(.)과 함께/,(m,c)=>nmP(c,'과','와')+' 함께'),`${T}의 ${C} 지원사업`,`${Tc}의 ${Pp} 극복 프로그램`];
+ const out=[...desc];sub.forEach((d,i)=>out.push(`${pool[i%pool.length]} - ${d}`));
+ for(let i=0;i<4;i++){const w=pool[(8+i)%pool.length];out.push(`${w} ${i%2?'모임':'프로젝트'}`)}
+ return [...new Set(out.map(x=>x.replace(/\s+/g,' ').trim()))].slice(0,20)}
+function genNamesLocal(again){if(!cur)return;const g=cur,p=D[g];if(![p.f.p_target,p.f.p_problem,p.f.p_change].every(filled)){toast('대상, 현재 주요 문제, 희망하는 변화(기대효과)를 먼저 써 주세요');$('#f-p_target')?.focus();return}
+ const seed=again?((p.nmSeed||0)+1):(p.nmSeed||0);p.nmSeed=seed;const n=localNames(p,seed);D[g].names=n;D[g].namesFor=nmSig(p);
+ pend.set(g+'|names',true);pend.set(g+'|namesFor',true);saveLocal();clearTimeout(ft);ft=setTimeout(flush,300);refreshNames();toast(`사업명 후보 ${n.length}개가 나왔어요`)}
 async function genNames(){if(!sample||nmBusy||!cur)return;const g=cur,p=D[g];if(![p.f.p_target,p.f.p_problem,p.f.p_change].every(filled)){toast('대상, 현재 주요 문제, 희망하는 변화(기대효과)를 먼저 써 주세요');$('#f-p_target')?.focus();return}
  nmBusy=true;refreshNames();const sig=nmSig(p);
  const prompt=`너는 사회복지공동모금회 프로포절 사업명을 잘 짓는 전문가다. 아래 구상을 바탕으로 사업명 후보를 정확히 20개 지어라.\n[대상] ${p.f.p_target}\n[현재 주요 문제] ${p.f.p_problem}\n[희망하는 변화(기대효과)] ${p.f.p_change}\n작성방법: 사업명은 서비스 대상, 목적, 사업내용을 포함할 수 있게 구성하고 부제도 쓸 수 있다.\n조건:\n- 형식을 골고루 섞어라: 설명형(대상+목적+사업내용, 예: "○○ 아동의 ○○ 향상을 위한 ○○ 프로그램") 8개, 부제형(짧고 기억에 남는 이름 + " - " + 설명형 부제) 8개, 짧은 이름형 4개\n- 집단프로그램 사업이 드러나게\n- 각 15~50자, 서로 겹치지 않게, 대상자를 낙인찍는 표현 금지\nJSON 문자열 배열만 출력.`;
