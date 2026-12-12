@@ -37,6 +37,24 @@ h1 .jd{display:block;font:400 1.08em/1.25 "Pacifico",cursive;color:var(--ink);le
 .meter i{display:block;width:120px;height:10px;border-radius:9px;background:var(--bg);overflow:hidden}
 .meter i b{display:block;height:100%;background:var(--acc);border-radius:9px;transition:width .5s}
 .st{grid-column:1/-1;font-size:13px;color:var(--mut)}
+.batw{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--mut);margin-top:4px}
+.batw b{color:#333;font-weight:700}
+.bat{position:relative;display:inline-block;width:64px;height:24px;border:2.5px solid #4a4a4a;border-radius:6px;padding:2px;box-sizing:border-box}
+.bat::after{content:"";position:absolute;right:-7px;top:6px;width:4px;height:8px;border-radius:0 3px 3px 0;background:#4a4a4a}
+.bat i{display:block;height:100%;border-radius:3px;background:#2f9c84;min-width:3px}
+.bat.mid i{background:#e8a33a}.bat.hi i{background:#d6336c}
+.bat em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 11px sans-serif;font-style:normal;color:#222;text-shadow:0 0 3px #fff}
+.tb.send{border-color:#2f9c84;color:#2f9c84}
+.adminrun{display:block;margin:6px 0 0 auto;background:none;border:0;color:#e03131;font:400 17px "Jua",sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.admin-link{display:block;width:max-content;margin:26px auto 0;padding:10px 26px;border-radius:999px;border:2px solid #4a4a4a;color:#4a4a4a;font:400 17px "Jua",sans-serif;text-decoration:none}
+.adm{max-width:1100px;margin:0 auto;padding:10px max(4vw,16px) 80px}
+.adm .ah{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0 0 16px}.adm .ah h2{margin:0 auto 0 0;font:400 28px "Jua",sans-serif}
+.adm .ag{border:1.5px solid var(--ln);border-radius:16px;padding:14px 18px;margin:0 0 12px;background:var(--paper)}
+.adm .ag h3{margin:0 0 8px;font:400 20px "Jua",sans-serif;color:var(--acc)}
+.adm table{width:100%;border-collapse:collapse;font-size:14.5px}.adm td{padding:7px 6px;border-top:1px solid var(--ln);vertical-align:middle}
+.adm td.ab{text-align:right;white-space:nowrap}.adm td.ab button{margin-left:6px}
+.adm .none{color:var(--mut);font-size:14px}
+.runst{font-size:15px;line-height:1.7}.runst b{color:var(--acc)}
 .wrap{max-width:1100px;margin:0 auto;display:block;padding:0 max(4vw,16px) 90px}
 nav{position:sticky;top:0;z-index:5;display:flex;gap:6px;overflow-x:auto;background:var(--bg);border-bottom:1.5px solid var(--ln);margin:0 calc(-1*max(4vw,16px)) 24px;padding:10px max(4vw,16px);scrollbar-width:thin}
 nav button{flex:1 0 auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:84px;min-height:60px;padding:6px 10px;border-radius:14px;border:1.5px solid var(--ln);background:var(--bg);color:var(--ink);font-size:13px;line-height:1.25;text-align:center}
@@ -355,10 +373,12 @@ body[data-view=group] .home{display:none}
    <span class="gbadge" id="gb"></span>
    <button class="tb" id="copy">전체 복사</button>
    <button class="tb" id="dl">Word · 인쇄</button>
+   <button class="tb send" id="send">보내기</button>
    <button class="tb pri ai" id="review">chatbot 전체 검토</button>
    <button class="tb wipe" id="wipe">우리 조 전체 지우기</button>
    <span class="meter" aria-label="작성 진행률"><i><b id="barI" style="width:0"></b></i><span id="pct">0%</span></span>
   </div>
+  <div class="batw" id="batw" hidden></div>
   <div class="st" id="st">연결 중…</div>
  </div>
 </header>
@@ -485,7 +505,7 @@ function refreshNames(){const b=$('#nmBox');if(b)b.innerHTML=namesHTML()}
 let secOn='name';
 function showSec(id){if(!SECS.some(s=>s.id===id))id='name';secOn=id;try{sessionStorage.setItem('swp.sec.'+cur,id)}catch(e){}document.querySelectorAll('#form .sec').forEach(x=>x.classList.toggle('on',x.id===id));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===id));if(id==='logic'&&$('#lmTop'))$('#lmTop').innerHTML=lmTopHTML();if(id==='prepost'&&cur){ppInit();ppRefresh()}if(id==='qual'&&cur){const p=P();if((!p.fgi||(p.fgi.ver!==2&&!fgAll().flat().length))&&svReady(p))genFgi(1);else fgRefresh()}if(id==='survey'&&cur){const p=P();if((!p.svy||(p.svy.for!==svSig(p)&&!svHasData(p.svy)))&&[p.f.p_target,p.f.p_problem,p.f.p_change].every(filled))genSurvey(1);else svRefresh()}scrollTo(0,0)}
 function render(){
- $('#form').innerHTML=SECS.map(s=>`<section class="sec${s.id===secOn?' on':''}" id="${s.id}"><div class="sh"><span class="no">${s.n}</span><h2>${s.t}</h2><button class="mini secclr" data-secclr="${s.id}">${s.n}번 지우기</button></div>${s.NEED?needHTML():s.NM?`<div class="team">${s.F.slice(0,2).map(fieldHTML).join('')}</div><div class="plan"><p class="plh">먼저 우리 조의 사업을 세 줄로 구상해요</p>${s.F.slice(2,5).map(fieldHTML).join('')}</div><div id="nmBox">${namesHTML()}</div>${fieldHTML(s.F[5])}`:s.id==='target'?`<div class="g2">${s.F.slice(0,2).map(fieldHTML).join('')}</div>${fieldHTML(s.F[2])}`:(s.F||[]).map(fieldHTML).join('')}${s.R?realHTML():''}${(s.L||[]).map(listHTML).join('')}${s.G?ganttHTML():''}${s.SV?'<div id="svBox">'+svyHTML()+'</div>':''}${s.FG?'<div id="fgBox">'+fgiHTML()+'</div>':''}${s.PP?'<div id="ppBox">'+(cur?(ppInit(),ppHTML()):'')+'</div>':''}${(s.L2||[]).map(listHTML).join('')}${s.M?'<div id="money"></div>':''}${s.id==='bplan'?'<div class="lh"><h3>목별 소계</h3></div><div class="scroll" id="sumt"></div>':''}${s.LM?`${tipH('작성한 내용으로 자동 정리돼요. 화살표 흐름이 끊긴 곳이 보완할 곳이에요.')}<div class="lm" id="lm"></div>`:''}</section>`).join('');
+ $('#form').innerHTML=SECS.map(s=>`<section class="sec${s.id===secOn?' on':''}" id="${s.id}"><div class="sh"><span class="no">${s.n}</span><h2>${s.t}</h2><button class="mini secclr" data-secclr="${s.id}">${s.n}번 지우기</button></div>${s.NEED?needHTML():s.NM?`<div class="team">${s.F.slice(0,2).map(fieldHTML).join('')}</div><div class="plan"><p class="plh">먼저 우리 조의 사업을 세 줄로 구상해요</p>${s.F.slice(2,5).map(fieldHTML).join('')}</div><div id="nmBox">${namesHTML()}</div>${fieldHTML(s.F[5])}<button class="adminrun" data-adminrun>관리자 실행</button>`:s.id==='target'?`<div class="g2">${s.F.slice(0,2).map(fieldHTML).join('')}</div>${fieldHTML(s.F[2])}`:(s.F||[]).map(fieldHTML).join('')}${s.R?realHTML():''}${(s.L||[]).map(listHTML).join('')}${s.G?ganttHTML():''}${s.SV?'<div id="svBox">'+svyHTML()+'</div>':''}${s.FG?'<div id="fgBox">'+fgiHTML()+'</div>':''}${s.PP?'<div id="ppBox">'+(cur?(ppInit(),ppHTML()):'')+'</div>':''}${(s.L2||[]).map(listHTML).join('')}${s.M?'<div id="money"></div>':''}${s.id==='bplan'?'<div class="lh"><h3>목별 소계</h3></div><div class="scroll" id="sumt"></div>':''}${s.LM?`${tipH('작성한 내용으로 자동 정리돼요. 화살표 흐름이 끊긴 곳이 보완할 곳이에요.')}<div class="lm" id="lm"></div>`:''}</section>`).join('');
  progress()}
 function rr(){const y=scrollY;render();scrollTo(0,y)}
 
@@ -509,7 +529,7 @@ function logic(){const el=$('#lm');if(!el)return;const p=P(),{req,self}=sums();
  el.innerHTML=box('투입',[req+self?`예산 ${won(req+self)}원`:'',...p.staff.map(s=>s.name).filter(Boolean),...p.res.map(r=>r.name).filter(Boolean)].filter(Boolean))+box('활동',p.prog.map(r=>r.program).filter(Boolean))+box('산출',p.goals.flatMap(g=>(g.items||[]).map(x=>x.output)).filter(Boolean))+box('성과',[...p.goals.map(g=>g.outcome).filter(Boolean),...(p.f.goalmain?['사업목표: '+p.f.goalmain]:[])])}
 
 const LOCK='<svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="3" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
-function renderHome(){$('#home').innerHTML=`<p class="hint2">우리 조를 누르고 조 비밀번호를 넣으면 들어갈 수 있어요.</p><div class="cards">${GROUPS.map((g,i)=>`<a class="card" href="#${g}" style="--t:${TINT[i]}"><span class="cn">${GN(g)}</span><span class="ct">${LOCK}비밀번호로 잠겨 있어요</span><span class="cp">들어가기 →</span></a>`).join('')}</div>`}
+function renderHome(){$('#home').innerHTML=`<p class="hint2">우리 조를 누르고 조 비밀번호를 넣으면 들어갈 수 있어요.</p><div class="cards">${GROUPS.map((g,i)=>`<a class="card" href="#${g}" style="--t:${TINT[i]}"><span class="cn">${GN(g)}</span><span class="ct">${LOCK}비밀번호로 잠겨 있어요</span><span class="cp">들어가기 →</span></a>`).join('')}</div><a class="admin-link" href="#admin">관리자</a>`}
 
 /* 조 비밀번호: 원문 대신 해시만 둠 */
 const PWH={g1:'16uvmwn',g2:'18oluwk',g3:'182p48l',g4:'14vo88i',g5:'149rhkj',g6:'163hpkg'};
@@ -527,7 +547,7 @@ async function sbRpc(fn,body){const r=await fetch(`${SB_URL}/rest/v1/rpc/${fn}`,
 function sbDb(){const q=new Map();let qt=0,qp=null;
  const send=()=>{const items=[...q.entries()];q.clear();const res=qp;qp=null;const by={};items.forEach(([gk,v])=>{const[g,k]=gk.split('|');(by[g]=by[g]||{})[k]=v});
   Promise.all(Object.entries(by).map(([g,patch])=>sbRpc('save_group',{p_gid:g,p_pw:sbPw(g),p_patch:patch}))).then(res.ok,res.no)};
- return {doc(path){const m=path.match(/^groups\/([^/]+)\/d\/(.+)$/);return {set(val){q.set(m[1]+'|'+m[2],val);if(!qp){let ok,no;const pr=new Promise((a,b)=>{ok=a;no=b});qp={pr,ok,no}}const pr=qp.pr;clearTimeout(qt);qt=setTimeout(send,0);return pr}}},
+ return {sb:1,doc(path){const m=path.match(/^groups\/([^/]+)\/d\/(.+)$/);return {set(val){q.set(m[1]+'|'+m[2],val);if(!qp){let ok,no;const pr=new Promise((a,b)=>{ok=a;no=b});qp={pr,ok,no}}const pr=qp.pr;clearTimeout(qt);qt=setTimeout(send,0);return pr}}},
   collection(path){const g=path.split('/')[1];return {onSnapshot(cb,err){let stop=false,last=null,first=true,tm=0;
    const tick=async()=>{if(stop)return;try{const r=await sbRpc('get_group',{p_gid:g,p_pw:sbPw(g)});if(stop)return;if(r==null){const e=new Error('denied');e.code='permission_denied';throw e}
      if(r.at!==last){last=r.at;const data=r.data||{};cb({docs:Object.entries(data).map(([id,v])=>({id,data:()=>v}))});
@@ -535,12 +555,78 @@ function sbDb(){const q=new Map();let qt=0,qp=null;
      first=false}catch(e){if(first&&err)err(e)}
     if(!stop)tm=setTimeout(tick,document.hidden?15000:3000)};
    tick();return ()=>{stop=true;clearTimeout(tm)}}}}}}
+/* ---------- 관리자: 보내기 · 관리자 탭 · 저장 공간 배터리 · 관리자 실행 ---------- */
+const ADMIN_PW='7777';
+const isSb=()=>!!(db&&db.sb);
+const admPw=()=>{try{return sessionStorage.getItem('swp.admin')||''}catch(e){return ''}};
+function askCode(title,label,cb){$('#mdT').textContent=title;$('#mdB').innerHTML=`<form id="cdf" class="pwf"><label for="cdw">${label}</label><input id="cdw" type="password" inputmode="numeric" autocomplete="off"><p class="pwe" id="cde" role="alert"></p></form>`;
+ const go=()=>{const v=$('#cdw').value.trim();if(v!==ADMIN_PW){$('#cde').textContent='비밀번호가 맞지 않아요';$('#cdw').select();return}close();cb(v)};
+ $('#cdf').onsubmit=e=>{e.preventDefault();go()};setBtns([['취소',close],['확인',go,1]]);$('#ov').classList.add('on');setTimeout(()=>$('#cdw').focus(),30)}
+/* 저장 공간 배터리 */
+const mb=b=>(b/1048576).toFixed(b<10485760?2:1);
+async function batRefresh(){const w=$('#batw');if(!w)return;if(!isSb()){w.hidden=true;return}
+ try{const r=await sbRpc('db_usage',{});const used=Number(r.used)||0,tot=Number(r.total)||524288000,pc=Math.min(100,used/tot*100);
+  w.innerHTML=`<span class="bat ${pc>=80?'hi':pc>=50?'mid':''}" title="Supabase 저장 공간"><i style="width:${Math.max(2,pc).toFixed(1)}%"></i><em>${pc<1?pc.toFixed(1):Math.round(pc)}%</em></span><span>저장 공간 <b>${mb(used)}MB</b> / ${mb(tot)}MB 사용 · 남은 공간 ${mb(Math.max(0,tot-used))}MB</span>`;w.hidden=false}
+ catch(e){w.hidden=true}}
+setInterval(batRefresh,60000);
+/* 보내기: 지금 내용을 인쇄 파일(문서 모델)로 만들어 관리자 보관함에 따로 저장 */
+function snapModel(){const keys=proseKeys(P()),sig=JSON.stringify(keys);const pro=proCache&&proCache.g===cur&&proCache.sig===sig?proCache.pro:(Object.keys(keys).length?localPro(keys):null);
+ const B=docModel(pro);return JSON.parse(JSON.stringify(B,(k,v)=>k==='png'||k==='rid'||k==='pid'?undefined:v))}
+async function sendAdmin(quiet){if(!cur)return false;const g=cur;if(!isSb()){toast('관리자 보내기는 Vercel 앱(인터넷 연결)에서만 돼요');return false}
+ try{await flush()}catch(e){}
+ const B=snapModel(),f=P().f,title=(f.name||'제목 없는 프로포절'),fn=docFn('x').slice(0,-2);
+ try{await sbRpc('submit_group',{p_gid:g,p_pw:sbPw(g),p_title:title,p_model:{B,title,fn,team:f.team||'',members:f.members||''}});batRefresh();if(!quiet)toast(`${GN(g)} 프로포절을 관리자에게 보냈어요`);return true}
+ catch(e){toast(/submit_group|404|Could not find/i.test(e.message||'')?'관리자 보관함이 아직 준비되지 않았어요 (Supabase SQL 실행 필요)':'보내지 못했어요. 잠시 후 다시 눌러 주세요.');return false}}
+$('#send').onclick=()=>{if(!cur)return;modal('관리자에게 보내기',`${GN(cur)}의 지금 내용을 인쇄 파일로 만들어 관리자에게 보내요. 보낸 파일은 나중에 우리 조 내용을 지워도 관리자 화면에 남아요. 여러 번 보내면 모두 보관돼요.`,[['취소',close],['보내기',()=>{close();sendAdmin()},1]])};
+/* 관리자 화면 */
+let admList=[];
+const kst=t=>{try{return new Date(t).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit'})}catch(e){return t}};
+async function renderAdmin(){document.body.dataset.view='home';$('#sub').textContent='관리자 · 조별로 보낸 프로포절 보관함';
+ $('#home').innerHTML=`<div class="adm"><div class="ah"><h2>관리자</h2><button class="tb" data-adm="all">1~6조 최신본 한꺼번에 보기</button><button class="tb" data-adm="reload">새로고침</button><button class="tb" data-adm="out">나가기</button></div><div id="admL"><div class="empty">불러오는 중…</div></div></div>`;
+ batRefresh();
+ try{admList=await sbRpc('admin_list',{p_pw:admPw()})||[]}catch(e){$('#admL').innerHTML=`<div class="empty">${/admin_list|404|Could not find/i.test(e.message||'')?'관리자 보관함이 아직 준비되지 않았어요. Supabase에서 관리자용 SQL을 실행해 주세요.':'불러오지 못했어요. 인터넷 연결을 확인해 주세요.'}</div>`;return}
+ $('#admL').innerHTML=GROUPS.map(g=>{const xs=admList.filter(x=>x.gid===g);return `<div class="ag"><h3>${GN(g)} <small style="font-size:14px;color:var(--mut)">${xs.length?`보낸 파일 ${xs.length}개`:''}</small></h3>${xs.length?`<table>${xs.map((x,i)=>`<tr><td>${i===0?'<b style="color:#2f9c84">최신</b> ':''}${esc(x.title||'제목 없음')}</td><td style="color:var(--mut);white-space:nowrap">${kst(x.at)}</td><td class="ab"><button class="mini" data-adm="view" data-id="${x.id}">보기·인쇄</button><button class="mini" data-adm="word" data-id="${x.id}">Word</button><button class="mini" data-adm="del" data-id="${x.id}">삭제</button></td></tr>`).join('')}</table>`:'<p class="none">아직 보낸 파일이 없어요.</p>'}</div>`}).join('')}
+async function admGet(id){return sbRpc('admin_get',{p_pw:admPw(),p_id:Number(id)})}
+$('#home').addEventListener('click',async e=>{const b=e.target.closest('[data-adm]');if(!b)return;const a=b.dataset.adm,id=b.dataset.id;
+ if(a==='reload')return renderAdmin();
+ if(a==='out'){try{sessionStorage.removeItem('swp.admin')}catch(_){}location.hash='';return}
+ if(a==='view'||a==='word'){b.disabled=true;try{const m=await admGet(id);if(!m||!m.B)throw 0;if(a==='view')openPV(null,{B:m.B,title:m.title,fn:m.fn});else{await prepFigs(m.B);await dlSave({filename:(m.fn||'프로포절')+'.docx',data:zipStore(docxFiles(m.B,m.title||'사업계획서'))});toast('Word 파일을 저장했어요')}}catch(_){toast('파일을 열지 못했어요')}b.disabled=false;return}
+ if(a==='del'){modal('보낸 파일 삭제','이 파일을 관리자 보관함에서 지울까요? 지우면 되돌릴 수 없어요.',[['취소',close],['지우기',async()=>{close();try{await sbRpc('admin_delete',{p_pw:admPw(),p_id:Number(id)});toast('지웠어요');renderAdmin()}catch(_){toast('지우지 못했어요')}},1]]);return}
+ if(a==='all'){const last=GROUPS.map(g=>admList.find(x=>x.gid===g)).filter(Boolean);if(!last.length){toast('보낸 파일이 없어요');return}b.disabled=true;
+  try{const ms=await Promise.all(last.map(x=>admGet(x.id)));const B=[];ms.forEach((m,i)=>{if(!m||!m.B)return;if(B.length)B.push({t:'pb'});B.push(...m.B)});openPV(null,{B,title:'1~6조 프로포절 모음',fn:'1~6조_프로포절_모음'})}catch(_){toast('불러오지 못했어요')}b.disabled=false}});
+/* 관리자 실행: 비밀번호 7777 → 1~12번을 모두 예시로 채우고 관리자에게 보냄 */
+const RUN_EX=[['독거노인','식사 문제','건강한 영양소 섭취'],['다문화가정 초등학생','학교 부적응','또래 관계 향상'],['한부모가정 부모','양육 스트레스','양육 효능감 향상'],['지역사회 장애인','사회적 고립','사회참여 증가'],['청소년','진로 고민','진로 결정 자기효능감 향상'],['중장년 1인가구','외로움','사회적 관계망 형성']];
+const wt=ms=>new Promise(r=>setTimeout(r,ms));
+let running=false;
+async function idle(){for(let i=0;i<240;i++){if(!(nmBusy||svAnaBusy||ppBusy||ppRowBusy||ppPostBusy||ppaBusy||n90Busy||document.querySelector('#form button.loc:disabled')))return;await wt(250)}}
+async function press(sel){const b=document.querySelector(sel);if(b&&b.offsetParent&&!b.disabled){b.click();await wt(300);await idle();return true}return false}
+async function pressAll(sec){showSec(sec);await wt(250);for(let i=0;i<40;i++){const bs=[...document.querySelectorAll(`#${sec} button.loc`)].filter(b=>b.offsetParent&&!b.disabled);if(i>=bs.length)break;if(/결과 넣기|다른/.test(bs[i].textContent))continue;bs[i].click();await wt(300);await idle()}}
+function step(t){const el=$('#runSt');if(el)el.innerHTML=t}
+async function adminRun(){if(running||!cur)return;running=true;const g=cur;
+ $('#mdT').textContent='관리자 실행 중';$('#mdB').innerHTML='<div class="runst" id="runSt">준비 중…</div>';setBtns([]);$('#ov').classList.add('on');
+ try{const p=P(),f=p.f;
+  step('<b>1번</b> 사업 구상과 사업명');if(![f.p_target,f.p_problem,f.p_change].every(filled)){const ex=RUN_EX[GROUPS.indexOf(g)%RUN_EX.length];[['p_target',ex[0]],['p_problem',ex[1]],['p_change',ex[2]]].forEach(([k,v])=>{if(!filled(f[k])){f[k]=v;touch('f_'+k)}})}
+  if(!filled(f.team)){f.team=GN(g)+' 예시';touch('f_team')}
+  showSec('name');await wt(200);if(!(p.names||[]).length){genNamesLocal(false);await wt(300);await idle()}if(!filled(f.name)&&(P().names||[]).length){f.name=P().names[0];touch('f_name')}rr();await wt(200);
+  step('<b>10번</b> 탐색적 욕구조사');showSec('survey');await wt(400);await idle();await press('#svBox [data-svgen]');await press('[data-svres]');await press('[data-svsend]');
+  step('<b>11번</b> 질적 조사');showSec('qual');await wt(400);await idle();await press('#fgBox [data-fggen]');await press('#fgBox [data-fgauto="all"]');await press('[data-fgres]');await press('[data-fgsend]');
+  const seq=[['target','3번 서비스 지역·대상·실인원'],['goal','4번 사업 목적 및 목표'],['cont','5번 사업내용'],['bplan','7번 예산계획'],['future','8번 성과측정방법'],['logic','9번 논리모형'],['sched','6번 전체일정표'],['need','2번 사업의 필요성']];
+  for(const [sec,lab] of seq){step(`<b>${lab}</b>`);await pressAll(sec)}
+  const q=P().f;NEED.forEach(gr=>gr.items.forEach(it=>{if(it.ai&&!filled(q[it.k])&&filled(q[it.k+'_ai'])){q[it.k]=q[it.k+'_ai'];touch('f_'+it.k)}}));
+  step('<b>2번</b> 전체 취합');showSec('need');await wt(200);await press('[data-n90]');
+  step('<b>12번</b> 사전·사후 검사');await pressAll('prepost');
+  showSec('name');rr();step('<b>관리자에게 보내는 중…</b>');await wt(300);
+  const ok=await sendAdmin(true);close();toast(ok?`${GN(g)} 1~12번을 모두 채우고 관리자에게 보냈어요`:`${GN(g)} 1~12번을 모두 채웠어요 (관리자 보내기는 실패)`)}
+ catch(e){close();toast('자동 실행 중 문제가 생겼어요. 다시 눌러 주세요.')}
+ running=false}
+document.addEventListener('click',e=>{if(e.target.closest('[data-adminrun]')){e.preventDefault();askCode('관리자 실행','관리자 비밀번호를 넣으면 1~12번을 모두 예시로 채우고 관리자에게 보내요. (이미 쓴 칸의 예시도 새로 바뀔 수 있어요)',()=>adminRun())}});
 let unsub=null;
 function subscribe(){if(typeof unsub==='function')try{unsub()}catch(e){}unsub=null;if(!db||!cur)return;const g=cur;
  const to=setTimeout(()=>{if(!live)$('#st').textContent='서버 응답이 늦어요 · 이 브라우저에는 저장돼요'},10000);
  unsub=db.collection(`groups/${g}/d`).onSnapshot(snap=>{clearTimeout(to);if(!live){live=true;$('#st').textContent=stLive()}applyRemote(g,snap.docs);if(g===cur&&secOn==='prepost'&&!P().pp){ppInit();ppRefresh()}},()=>{clearTimeout(to);$('#st').textContent='불러오지 못했어요 · 이 브라우저에는 저장돼요'})}
 function badge(){const t=String(P()?.f.team||'').trim();$('#gb').textContent=GN(cur)+(t?' · '+t:'')}
 function route(){const h=location.hash.slice(1);let g=GROUPS.includes(h)?h:null;
+ if(h==='admin'){if(typeof unsub==='function')try{unsub()}catch(e){}unsub=null;cur=null;live=false;document.body.dataset.view='home';$('#st').textContent='';if(admPw()===ADMIN_PW)renderAdmin();else{renderHome();askCode('관리자 로그인','관리자 비밀번호를 넣어 주세요.',v=>{try{sessionStorage.setItem('swp.admin',v)}catch(e){}renderAdmin()});const x=$('#mdF button');if(x)x.onclick=()=>{close();location.hash=''}}scrollTo(0,0);return}
  if(!g&&unlocked)setUnlock(null);
  if(g&&unlocked!==g){cur=null;document.body.dataset.view='home';renderHome();$('#st').textContent='';if(typeof unsub==='function')try{unsub()}catch(e){}unsub=null;askPw(g);return}
  const changed=g!==cur;cur=g;document.body.dataset.view=cur?'group':'home';if(changed){live=false;subscribe();if(cur){try{secOn=sessionStorage.getItem('swp.sec.'+cur)||'name'}catch(e){secOn='name'}}}
@@ -1471,20 +1557,21 @@ $('#wipe').onclick=()=>{if(!cur)return;const g=cur;$('#mdT').textContent=GN(g)+'
 function wipeAsk(g){if(cur!==g)return;askClear(GN(cur)+' 전체 지우기',GN(cur)+'가 1번부터 12번까지 쓴 내용과 chatbot이 만든 내용을 조 이름, 조원 이름까지 모두 지워요. 같은 조 조원 화면에서도 모두 지워져요. 지운 직후에는 "되돌리기"로 되살릴 수 있어요.',{all:1},GN(cur)+' 내용을 모두 지웠어요')}
 let proCache=null;
 function dlSave(o){if(dls)return dls.save(o);const ext=String(o.filename).split('.').pop(),mime={docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',html:'text/html;charset=utf-8'}[ext]||'application/octet-stream';const url=URL.createObjectURL(new Blob([o.data],{type:mime})),a=document.createElement('a');a.href=url;a.download=o.filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);return Promise.resolve()}
+function localPro(keys){const pro={};Object.entries(keys).forEach(([k,t])=>{if(!/^n\d/.test(k)){pro[k]=t;return}pro[k]=String(t).split('\n').map(l=>l.trim()).filter(l=>l&&!/^\[(탐색적 욕구조사|질적 조사)\]$/.test(l)).reduce((a,l)=>{if(/^■/.test(l)||!a.length)a.push([]);a[a.length-1].push(l);return a},[]).map(g=>/^■/.test(g[0])?[g[0],...daJoin(g.slice(1))].join('\n'):daJoin(g).join('\n')).join('\n')});return pro}
 function docTitle(){const f=P().f;return (f.name||'사업계획서')}
 function docFn(ext){const f=P().f;return (GN(cur)+'_'+(f.team?f.team+'_':'')+(f.name||'프로포절')).replace(/[\\/:*?"<>|]/g,'').slice(0,70)+'.'+ext}
-function openPV(pro){const B=docModel(pro);let w=$('#pvw');if(!w){w=document.createElement('div');w.id='pvw';w.className='pvw';w.setAttribute('role','dialog');w.setAttribute('aria-label','Word · 인쇄 미리보기');document.body.append(w)}
+function openPV(pro,opt={}){const B=opt.B||docModel(pro),TT=opt.title||docTitle(),FN=ext=>opt.fn?opt.fn+'.'+ext:docFn(ext);let w=$('#pvw');if(!w){w=document.createElement('div');w.id='pvw';w.className='pvw';w.setAttribute('role','dialog');w.setAttribute('aria-label','Word · 인쇄 미리보기');document.body.append(w)}
  w.innerHTML=`<div class="pvbar"><b>A4 가로 미리보기</b><span class="pvsp"></span><button class="tb pri" id="pvW">Word 파일 저장</button><button class="tb" id="pvP">인쇄하기</button><button class="tb" id="pvH">인쇄용 파일 저장</button><button class="tb" id="pvX">닫기</button></div><div class="pvsc"><div class="pvfit"><div class="pvpage doc">${printHTML(B)}</div></div></div>`;
  document.body.classList.add('pv-on');const hasF=B.some(b=>b.t==='figs');if(hasF){['#pvW','#pvH'].forEach(x=>{const e=$(x);if(e){e.disabled=true;e.dataset.t=e.textContent;e.textContent='그림 준비 중…'}});prepFigs(B).then(()=>{['#pvW','#pvH'].forEach(x=>{const e=$(x);if(e){e.disabled=false;e.textContent=e.dataset.t}})})}const fit=()=>{const pg=w.querySelector('.pvpage'),f=w.querySelector('.pvfit');if(!pg)return;const sc=Math.min(1,(w.querySelector('.pvsc').clientWidth-24)/pg.offsetWidth);pg.style.transform=`scale(${sc})`;f.style.height=pg.offsetHeight*sc+'px';f.style.width=pg.offsetWidth*sc+'px'};fit();setTimeout(fit,300);window.onresize=fit;
  const err=e=>{const c=e?.code;if(c==='declined'||e?.name==='AbortError')return;toast(c==='host_unavailable'?'이 앱에서는 파일을 저장할 수 없어요. 브라우저나 컴퓨터에서 열어 저장해 주세요.':c==='rate_limited'?'잠시 후 다시 눌러 주세요.':'파일을 저장하지 못했어요.')};
- $('#pvW').onclick=async()=>{try{await dlSave({filename:docFn('docx'),data:zipStore(docxFiles(B,docTitle()))});toast('Word 파일을 저장했어요')}catch(e){err(e)}};
- $('#pvH').onclick=async()=>{const html=`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${esc(docTitle())}</title><style>${PRINT_CSS}body{margin:0;background:#EEF3F8}.doc{max-width:1060px;margin:20px auto;padding:30px 40px;box-shadow:0 4px 24px rgba(30,58,95,.15)}.pbtn{position:fixed;top:14px;right:14px;padding:10px 18px;border:0;border-radius:999px;background:#2B6CB0;color:#fff;font-size:14px;cursor:pointer}@media print{body{background:#fff}.doc{box-shadow:none;margin:0;padding:0;max-width:none}.pbtn{display:none}}</style></head><body><button class="pbtn" onclick="print()">인쇄하기</button><div class="doc">${printHTML(B,1)}</div></body></html>`;try{await dlSave({filename:docFn('html'),data:html});toast('인쇄용 파일을 저장했어요. 열어서 인쇄해 주세요.')}catch(e){err(e)}};
+ $('#pvW').onclick=async()=>{try{await dlSave({filename:FN('docx'),data:zipStore(docxFiles(B,TT))});toast('Word 파일을 저장했어요')}catch(e){err(e)}};
+ $('#pvH').onclick=async()=>{const html=`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${esc(TT)}</title><style>${PRINT_CSS}body{margin:0;background:#EEF3F8}.doc{max-width:1060px;margin:20px auto;padding:30px 40px;box-shadow:0 4px 24px rgba(30,58,95,.15)}.pbtn{position:fixed;top:14px;right:14px;padding:10px 18px;border:0;border-radius:999px;background:#2B6CB0;color:#fff;font-size:14px;cursor:pointer}@media print{body{background:#fff}.doc{box-shadow:none;margin:0;padding:0;max-width:none}.pbtn{display:none}}</style></head><body><button class="pbtn" onclick="print()">인쇄하기</button><div class="doc">${printHTML(B,1)}</div></body></html>`;try{await dlSave({filename:FN('html'),data:html});toast('인쇄용 파일을 저장했어요. 열어서 인쇄해 주세요.')}catch(e){err(e)}};
  $('#pvP').onclick=()=>{try{window.print()}catch(e){toast('이 화면에서는 인쇄 창을 열 수 없어요. "인쇄용 파일 저장"으로 저장한 뒤 열어서 인쇄해 주세요.')}};
  $('#pvX').onclick=()=>{w.remove();document.body.classList.remove('pv-on');window.onresize=null}}
 $('#dl').onclick=async()=>{if(!cur)return;const g=cur;
  const keys=proseKeys(P()),sig=JSON.stringify(keys);if(proCache&&proCache.g===g&&proCache.sig===sig){openPV(proCache.pro);return}
  if(!Object.keys(keys).length){openPV(null);return}
- if(!sample){const pro={};Object.entries(keys).forEach(([k,t])=>{if(!/^n\d/.test(k)){pro[k]=t;return}pro[k]=String(t).split('\n').map(l=>l.trim()).filter(l=>l&&!/^\[(탐색적 욕구조사|질적 조사)\]$/.test(l)).reduce((a,l)=>{if(/^■/.test(l)||!a.length)a.push([]);a[a.length-1].push(l);return a},[]).map(g=>/^■/.test(g[0])?[g[0],...daJoin(g.slice(1))].join('\n'):daJoin(g).join('\n')).join('\n')});openPV(pro);return}
+ if(!sample){openPV(localPro(keys));return}
  const ac=new AbortController();modal('Word · 인쇄','chatbot이 표 밖의 글을 논문식 문장(~한다, ~이 필요하다)으로 다듬는 중이에요… 표 안의 글은 개조식(~함)으로 바꿔요.',[['다듬지 않고 보기',()=>{ac.abort();close();openPV(null)}]]);
  const prompt=`아래 JSON은 사회복지 프로포절의 본문 글이다. 각 값을 논문식 문장으로 고쳐 써라.\n규칙\n1. 개조식(~함, ~음, ~필요, ~부족)이나 구어체를 "~한다", "~이 필요하다", "~이 있어야 한다", "~이 있다"처럼 끝나는 완결된 문장으로 바꾼다.\n2. 내용, 수치, 출처, 고유명사는 바꾸거나 더하거나 빼지 않는다. 새로운 사실이나 통계를 만들지 않는다. "(수치 확인 필요)" 같은 표시는 그대로 둔다.\n3. 문단 나눔(줄바꿈)은 유지하고, 글머리 기호(-, ·, •, 1.)는 없애고 문장으로 잇는다.\n4. 같은 키를 가진 JSON 객체만 출력한다.\n\n${sig}`;
  let pro=null;try{const r=await sample.json(prompt,{signal:ac.signal});if(r&&typeof r==='object')pro=r}catch(e){if(e?.name==='AbortError')return}
@@ -1497,7 +1584,7 @@ if(window.claude?.use){
  claude.use('downloads').then(d=>{if(d)dls=d}).catch(()=>{});
  claude.use('db').then(x=>{if(!x){if(cur)$('#st').textContent='로그인하지 않아 이 브라우저에만 저장돼요';return}db=x;
   subscribe()}).catch(()=>{});
-}else{db=sbDb();if(cur){if(!sbPw(cur)){setUnlock(null);route()}else subscribe()}}
+}else{db=sbDb();batRefresh();if(location.hash==='#admin')route();else if(cur){if(!sbPw(cur)){setUnlock(null);route()}else subscribe()}}
 }
 </script>
 </body>
