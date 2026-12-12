@@ -568,7 +568,7 @@ const isSb=()=>!!(db&&db.sb);
 const admPw=()=>{try{return sessionStorage.getItem('swp.admin')||''}catch(e){return ''}};
 function askCode(title,label,cb){$('#mdT').textContent=title;$('#mdB').innerHTML=`<form id="cdf" class="pwf"><label for="cdw">${label}</label><input id="cdw" type="password" inputmode="numeric" autocomplete="off"><p class="pwe" id="cde" role="alert"></p></form>`;
  const go=()=>{const v=$('#cdw').value.trim();if(v!==ADMIN_PW){$('#cde').textContent='비밀번호가 맞지 않아요';$('#cdw').select();return}close();cb(v)};
- $('#cdf').onsubmit=e=>{e.preventDefault();go()};setBtns([['취소',close],['확인',go,1]]);$('#ov').classList.add('on');setTimeout(()=>$('#cdw').focus(),30)}
+ $('#cdf').onsubmit=e=>{e.preventDefault();go()};setBtns([['취소',close],['확인',go,1]]);$('#ov').classList.add('on');setTimeout(()=>$('#cdw')?.focus(),30)}
 /* 저장 공간 배터리 */
 const mb=b=>(b/1048576).toFixed(b<10485760?2:1);
 async function batRefresh(){const w=$('#batw');if(!w)return;if(!isSb()){w.hidden=true;return}
