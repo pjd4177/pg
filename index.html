@@ -46,8 +46,10 @@ h1 .jd{display:block;font:400 1.08em/1.25 "Pacifico",cursive;color:var(--ink);le
 .bat i{display:block;height:100%;border-radius:3px;background:#2f9c84;min-width:3px}
 .bat.mid i{background:#e8a33a}.bat.hi i{background:#d6336c}
 .bat em{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:700 11px sans-serif;font-style:normal;color:#222;text-shadow:0 0 3px #fff}
-.tb.send{background:linear-gradient(135deg,#3b82f6,#1d4ed8);border:0;color:#fff;font-size:19px;font-weight:700;padding:12px 30px;border-radius:999px;box-shadow:0 4px 14px rgba(29,78,216,.35);letter-spacing:.5px;transition:transform .15s,box-shadow .15s}
-.tb.send:hover{transform:translateY(-2px);box-shadow:0 7px 18px rgba(29,78,216,.45);background:linear-gradient(135deg,#4f8ff7,#2459e6)}
+.tb.send{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#e8608c,#c2255c);border:0;color:#fff;font-size:19px;font-weight:700;padding:8px 26px 8px 16px;border-radius:999px;box-shadow:0 4px 12px rgba(194,37,92,.28);letter-spacing:.5px;transition:transform .15s,box-shadow .15s}
+.tb.send svg{width:34px;height:34px;flex:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.15));transition:transform .2s}
+.tb.send:hover{transform:translateY(-2px);box-shadow:0 7px 16px rgba(194,37,92,.38)}
+.tb.send:hover svg{transform:translate(3px,-3px) rotate(-8deg)}
 .tb.send:active{transform:translateY(0)}
 .adminrun{display:block;margin:6px 0 0 auto;background:none;border:0;color:#e03131;font:400 17px "Jua",sans-serif;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .admin-link{display:block;width:max-content;margin:26px auto 0;padding:10px 26px;border-radius:999px;border:2px solid #4a4a4a;color:#4a4a4a;font:400 17px "Jua",sans-serif;text-decoration:none}
@@ -378,7 +380,7 @@ body[data-view=group] .home{display:none}
    <span class="gbadge" id="gb"></span>
    <button class="tb" id="copy">전체 복사</button>
    <button class="tb" id="dl">Word · 인쇄</button>
-   <button class="tb send" id="send">📤 보내기</button>
+   <button class="tb send" id="send"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#fff" opacity=".22"/><path d="M8 23.5 39 10l-7.5 29-9-8.5-7 5.5 1.5-9.5z" fill="#fff"/><path d="M39 10 17 26.5l-1.5 9.5 3.5-7.8z" fill="#ffd6e3"/><path d="M39 10 22.5 30.5l9 8.5z" fill="#fff3f7"/><circle cx="40" cy="36" r="2" fill="#fff" opacity=".8"/><circle cx="9" cy="12" r="1.6" fill="#fff" opacity=".7"/></svg>보내기</button>
    <button class="tb pri ai" id="review">chatbot 전체 검토</button>
    <button class="tb wipe" id="wipe">우리 조 전체 지우기</button>
    <span class="meter" aria-label="작성 진행률"><i><b id="barI" style="width:0"></b></i><span id="pct">0%</span></span>
