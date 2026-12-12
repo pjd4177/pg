@@ -328,6 +328,7 @@ body[data-view=group] .home{display:none}
 .doc table.dt tr{break-inside:avoid}.doc thead{display:table-header-group}
 .doc table.dlm td,.doc table.dlm th{border:1px solid #A9C8E6;padding:6px 7px;vertical-align:top;font-size:9.5pt;line-height:1.55}
 .doc table.dlm .nb{border:0!important;background:none}
+.doc table.dlm{border-collapse:separate;border-spacing:0 5px}.doc table.dlm td:not(.nb),.doc table.dlm th:not(.nb){border-radius:8px}.doc table.dlm .nb{vertical-align:middle}
 .doc .pbk{break-before:page}
 .doc .dfig{display:grid;gap:10px;margin:6px 0 10px;break-inside:avoid}.doc .dfig figure{margin:0;border:1px solid #A9C8E6;border-radius:8px;padding:8px;background:#fff;display:flex;flex-direction:column;justify-content:flex-end}.doc .dfig svg,.doc .dfig img{width:100%;height:auto;max-height:330px;object-fit:contain;display:block}.doc .dfig figcaption{text-align:center;font-size:9pt;font-weight:700;color:#2B6CB0;margin-top:6px}
 .doc .dco{background:#EEF6FD;border-left:6px solid #2B6CB0;border-radius:4px;padding:10px 14px;margin:4px 0 14px;color:#1E3A5F;line-height:1.9;font-size:10.5pt;break-inside:avoid}</style>
@@ -1328,10 +1329,10 @@ function docModel(pro){const p=P(),f=p.f,PR=k=>pro&&typeof pro[k]==='string'&&pr
  B.push({t:'table',w:[10,18,30,42],rows:[[H('조'),H('조 이름'),H('조원 이름'),H('사업명')],[C(GN(cur),{al:'c',b:1,sz:12}),C(f.team),C(f.members),C(f.name,{b:1,sz:11.5,color:DK.navy})]]});
  // 논리모형
  B.push({t:'h1',v:'논리모형'});
- const lc=LISTS.lm.c,LF=['E9DDF4','DCEEFB','DCEEFB','DCEEFB','D9F2EA'],LT=['5B3A7A',DK.navy,DK.navy,DK.navy,'1F6B57'];
+ const lc=LISTS.lm.c,LH=['8A5A9E','D6336C','D6336C','D6336C','2F9C84'],LF=['F6EEFA','FFF4F8','FFF4F8','FFF4F8','EBF8F4'],LB2=['C9A7D6','F0A9C0','F0A9C0','F0A9C0','8FD0C0'],AR=j=>C('▶',{al:'c',color:j===0?'8A5A9E':'D6336C',noB:1,sz:12});
  const lw=[19,1.5,19,1.5,19,1.5,19,1.5,19];
- const lrows=[lc.flatMap((c,j)=>[H(c[1],{fill:LF[j],color:LT[j],sz:11}),...(j<4?[C('▶',{al:'c',color:DK.blue,noB:1})]:[])])];
- (p.lm||[]).forEach((r,i)=>{lrows.push([C(`성과목표 ${i+1}${p.goals[i]?.purpose?' · '+p.goals[i].purpose:''}`,{span:9,b:1,color:DK.blue,noB:1,sz:9.5})]);lrows.push(lc.flatMap((c,j)=>[C(Z(r[c[0]]),{sz:9.5}),...(j<4?[C('▶',{al:'c',color:'9DBFE0',noB:1})]:[])]))});
+ const lrows=[lc.flatMap((c,j)=>[H(c[1],{fill:LH[j],color:'FFFFFF',bc:LH[j],sz:11.5}),...(j<4?[AR(j)]:[])])];
+ (p.lm||[]).forEach((r,i)=>{lrows.push([C(`성과목표 ${i+1}${p.goals[i]?.purpose?' · '+p.goals[i].purpose:''}`,{span:9,b:1,color:'D6336C',noB:1,sz:10})]);lrows.push(lc.flatMap((c,j)=>[C(Z(r[c[0]]),{sz:9.5,fill:LF[j],bc:LB2[j]}),...(j<4?[AR(j)]:[])]))});
  if(!(p.lm||[]).length)lrows.push([C('9번 논리모형을 먼저 작성해 주세요.',{span:9,color:DK.mut,noB:1})]);
  B.push({t:'table',w:lw,rows:lrows,lm:1});
  B.push({t:'pb'});
@@ -1368,9 +1369,9 @@ function dxP(v,o={}){const al={c:'center',r:'right',j:'both'}[o.al]||(o.al==='l'
 function dxTable(t,W){const tw=t.w.reduce((a,b)=>a+b,0),cols=t.w.map(x=>Math.round(x/tw*W));
  const bd=`<w:tblBorders>${['top','left','bottom','right','insideH','insideV'].map(s=>`<w:${s} w:val="single" w:sz="6" w:space="0" w:color="${DK.line}"/>`).join('')}</w:tblBorders>`;
  const rows=t.rows.map((r,ri)=>{let ci=0;const tcs=r.map(c=>{const span=c.span||1,w=cols.slice(ci,ci+span).reduce((a,b)=>a+b,0);ci+=span;
-   const nb=c.noB?`<w:tcBorders>${['top','left','bottom','right'].map(s=>`<w:${s} w:val="nil"/>`).join('')}</w:tcBorders>`:t.lm?`<w:tcBorders>${['top','left','bottom','right'].map(s=>`<w:${s} w:val="single" w:sz="6" w:color="${DK.line}"/>`).join('')}</w:tcBorders>`:'';
+   const nb=c.noB?`<w:tcBorders>${['top','left','bottom','right'].map(s=>`<w:${s} w:val="nil"/>`).join('')}</w:tcBorders>`:t.lm?`<w:tcBorders>${['top','left','bottom','right'].map(s=>`<w:${s} w:val="single" w:sz="${c.bc?12:6}" w:color="${c.bc||DK.line}"/>`).join('')}</w:tcBorders>`:'';
    const fill=c.fill||(ri>0&&!t.lm&&ri%2===0&&!c.noB?DK.sky3:null);
-   return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${span>1?`<w:gridSpan w:val="${span}"/>`:''}${c.vm==='r'?'<w:vMerge w:val="restart"/>':c.vm==='c'?'<w:vMerge/>':''}${nb}${fill?`<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>`:''}<w:vAlign w:val="${c.b&&c.fill?'center':'top'}"/></w:tcPr>${dxP(c.vm==='c'?'':c.v,{b:c.b,color:c.color||DK.ink,sz:c.sz||9.5,al:c.al,line:t.lm?300:408})}</w:tc>`}).join('');
+   return `<w:tc><w:tcPr><w:tcW w:w="${w}" w:type="dxa"/>${span>1?`<w:gridSpan w:val="${span}"/>`:''}${c.vm==='r'?'<w:vMerge w:val="restart"/>':c.vm==='c'?'<w:vMerge/>':''}${nb}${fill?`<w:shd w:val="clear" w:color="auto" w:fill="${fill}"/>`:''}<w:vAlign w:val="${(c.b&&c.fill)||(t.lm&&c.v==='▶')?'center':'top'}"/></w:tcPr>${dxP(c.vm==='c'?'':c.v,{b:c.b,color:c.color||DK.ink,sz:c.sz||9.5,al:c.al,line:t.lm?300:408})}</w:tc>`}).join('');
   const head=ri===0&&r.every(c=>c.fill===DK.sky&&c.b);return `<w:tr><w:trPr><w:cantSplit/>${head?'<w:tblHeader/>':''}</w:trPr>${tcs}</w:tr>`}).join('');
  return `<w:tbl><w:tblPr><w:tblW w:w="${W}" w:type="dxa"/><w:tblLayout w:type="fixed"/>${t.lm?'':bd}<w:tblCellMar><w:top w:w="70" w:type="dxa"/><w:left w:w="100" w:type="dxa"/><w:bottom w:w="70" w:type="dxa"/><w:right w:w="100" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid>${cols.map(c=>`<w:gridCol w:w="${c}"/>`).join('')}</w:tblGrid>${rows}</w:tbl>${dxP('',{after:120})}`}
 function docxXML(B){const W=16838-2*1080;let pb=false;
@@ -1410,7 +1411,7 @@ function zipStore(files){const te=new TextEncoder(),parts=[],cen=[];let off=0;co
 function printHTML(B,png){const c=x=>'#'+x;let pb=false;
  const cell=(x,ri,t,j)=>{const tag=x.b&&x.fill===DK.sky&&ri===0?'th':'td';if(x.vm==='c')return '';let k=ri+1;if(x.vm==='r')while(k<t.rows.length&&t.rows[k][j]&&t.rows[k][j].vm==='c')k++;const rs=x.vm==='r'&&k-ri>1?` rowspan="${k-ri}"`:'';
   const fill=x.fill||(ri>0&&!t.lm&&ri%2===0&&!x.noB?DK.sky3:null);
-  return `<${tag}${x.span>1?` colspan="${x.span}"`:''}${rs} class="${x.noB?'nb':''}" style="${fill?`background:${c(fill)};`:''}${x.color?`color:${c(x.color)};`:''}${x.b?'font-weight:700;':''}${x.al?`text-align:${{c:'center',r:'right'}[x.al]||'left'};`:''}${x.sz?`font-size:${x.sz}pt;`:''}">${esc(x.v).replace(/\n/g,'<br>')}</${tag}>`};
+  return `<${tag}${x.span>1?` colspan="${x.span}"`:''}${rs} class="${x.noB?'nb':''}" style="${fill?`background:${c(fill)};`:''}${x.bc?`border:2px solid ${c(x.bc)};`:''}${x.color?`color:${c(x.color)};`:''}${x.b?'font-weight:700;':''}${x.al?`text-align:${{c:'center',r:'right'}[x.al]||'left'};`:''}${x.sz?`font-size:${x.sz}pt;`:''}">${esc(x.v).replace(/\n/g,'<br>')}</${tag}>`};
  const body=B.map(b=>{const o=pb;if(b.t!=='pb')pb=false;const cls=o?' class="pbk"':'';
   if(b.t==='pb'){pb=true;return ''}
   if(b.t==='title')return `<div class="dcover"><small>사회복지공동모금회 프로포절 · 사업계획서</small><h1>${esc(b.v)}</h1><p>${esc(b.sub)}</p></div>`;
@@ -1433,6 +1434,7 @@ const PRINT_CSS=`@page{size:A4 landscape;margin:14mm 16mm}
 .doc table.dt tr{break-inside:avoid}.doc thead{display:table-header-group}
 .doc table.dlm td,.doc table.dlm th{border:1px solid #A9C8E6;padding:6px 7px;vertical-align:top;font-size:9.5pt;line-height:1.55}
 .doc table.dlm .nb{border:0!important;background:none}
+.doc table.dlm{border-collapse:separate;border-spacing:0 5px}.doc table.dlm td:not(.nb),.doc table.dlm th:not(.nb){border-radius:8px}.doc table.dlm .nb{vertical-align:middle}
 .doc .pbk{break-before:page}
 .doc .dfig{display:grid;gap:10px;margin:6px 0 10px;break-inside:avoid}.doc .dfig figure{margin:0;border:1px solid #A9C8E6;border-radius:8px;padding:8px;background:#fff;display:flex;flex-direction:column;justify-content:flex-end}.doc .dfig svg,.doc .dfig img{width:100%;height:auto;max-height:330px;object-fit:contain;display:block}.doc .dfig figcaption{text-align:center;font-size:9pt;font-weight:700;color:#2B6CB0;margin-top:6px}
 .doc .dco{background:#EEF6FD;border-left:6px solid #2B6CB0;border-radius:4px;padding:10px 14px;margin:4px 0 14px;color:#1E3A5F;line-height:1.9;font-size:10.5pt;break-inside:avoid}`;
