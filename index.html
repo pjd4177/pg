@@ -385,7 +385,7 @@ body[data-view=group] .home{display:none}
    <a class="tb back" href="#">← 전체 조</a>
    <span class="gbadge" id="gb"></span>
    <button class="tb" id="copy">전체 복사</button>
-   <button class="tb" id="dl">Word · 인쇄</button>
+   <button class="tb" id="dl">Word · 인쇄</button><button class="tb" id="dlS">발표자료</button>
    <button class="tb send" id="send"><svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="23" fill="#fff" opacity=".22"/><path d="M8 23.5 39 10l-7.5 29-9-8.5-7 5.5 1.5-9.5z" fill="#fff"/><path d="M39 10 17 26.5l-1.5 9.5 3.5-7.8z" fill="#ffd6e3"/><path d="M39 10 22.5 30.5l9 8.5z" fill="#fff3f7"/><circle cx="40" cy="36" r="2" fill="#fff" opacity=".8"/><circle cx="9" cy="12" r="1.6" fill="#fff" opacity=".7"/></svg>보내기</button>
    <button class="tb pri ai" id="review">API Integration 전체 검토</button>
    <button class="tb wipe" id="wipe">우리 조 전체 지우기</button>
@@ -625,12 +625,13 @@ async function renderAdmin(){document.body.dataset.view='home';$('#sub').textCon
 function admPaint(){const days=[...new Set(admList.map(x=>kday(x.at)))].sort().reverse();if(admDate&&!days.includes(admDate))admDate='';
  $('#admD').innerHTML=days.length?`<button class="dchip${admDate?'':' on'}" data-adm="day" data-day="">전체 <small>${admList.length}</small></button>`+days.map(d=>`<button class="dchip${d===admDate?' on':''}" data-adm="day" data-day="${d}">${kdayL(d)} <small>${admList.filter(x=>kday(x.at)===d).length}</small></button>`).join(''):'';
  const L=admShown(),bt=$('[data-adm="all"]');if(bt)bt.textContent=admDate?`${kdayL(admDate)} 1~12조 한꺼번에 보기`:'1~12조 최신본 한꺼번에 보기';
- $('#admL').innerHTML=GROUPS.map(g=>{const xs=L.filter(x=>x.gid===g);return `<div class="ag"><h3><a href="#${g}" style="color:inherit">${GN(g)}</a> <small style="font-size:14px;color:var(--mut)">${xs.length?`보낸 파일 ${xs.length}개`:''}</small></h3>${xs.length?`<table>${xs.map((x,i)=>`<tr><td>${i===0?'<b style="color:#2f9c84">최신</b> ':''}${esc(x.title||'제목 없음')}</td><td style="color:var(--mut);white-space:nowrap">${kst(x.at)}</td><td class="ab"><button class="mini" data-adm="view" data-id="${x.id}">보기·인쇄</button><button class="mini" data-adm="word" data-id="${x.id}">Word</button><button class="mini" data-adm="del" data-id="${x.id}">삭제</button></td></tr>`).join('')}</table>`:`<p class="none">${admDate?'이 날 보낸 파일이 없어요.':'아직 보낸 파일이 없어요.'}</p>`}</div>`}).join('')}
+ $('#admL').innerHTML=GROUPS.map(g=>{const xs=L.filter(x=>x.gid===g);return `<div class="ag"><h3><a href="#${g}" style="color:inherit">${GN(g)}</a> <small style="font-size:14px;color:var(--mut)">${xs.length?`보낸 파일 ${xs.length}개`:''}</small></h3>${xs.length?`<table>${xs.map((x,i)=>`<tr><td>${i===0?'<b style="color:#2f9c84">최신</b> ':''}${esc(x.title||'제목 없음')}</td><td style="color:var(--mut);white-space:nowrap">${kst(x.at)}</td><td class="ab"><button class="mini" data-adm="view" data-id="${x.id}">보기·인쇄</button><button class="mini" data-adm="word" data-id="${x.id}">Word</button><button class="mini" data-adm="ppt" data-id="${x.id}">발표자료</button><button class="mini" data-adm="del" data-id="${x.id}">삭제</button></td></tr>`).join('')}</table>`:`<p class="none">${admDate?'이 날 보낸 파일이 없어요.':'아직 보낸 파일이 없어요.'}</p>`}</div>`}).join('')}
 async function admGet(id){return sbRpc('admin_get',{p_pw:admPw(),p_id:Number(id)})}
 $('#home').addEventListener('click',async e=>{const b=e.target.closest('[data-adm]');if(!b)return;const a=b.dataset.adm,id=b.dataset.id;
  if(a==='reload')return renderAdmin();
  if(a==='day'){admDate=b.dataset.day;admPaint();return}
  if(a==='out'){location.hash='';return}
+ if(a==='ppt'){b.disabled=true;try{const m=await admGet(id);if(!m||!m.B)throw 0;await pptSave(m.B,m.title||'사업계획서',(m.fn||'프로포절')+'.pptx');toast('발표자료를 저장했어요')}catch(_){toast('파일을 열지 못했어요')}b.disabled=false;return}
  if(a==='view'||a==='word'){b.disabled=true;try{const m=await admGet(id);if(!m||!m.B)throw 0;if(a==='view')openPV(null,{B:m.B,title:m.title,fn:m.fn});else{await prepFigs(m.B);await dlSave({filename:(m.fn||'프로포절')+'.docx',data:zipStore(docxFiles(m.B,m.title||'사업계획서'))});toast('Word 파일을 저장했어요')}}catch(_){toast('파일을 열지 못했어요')}b.disabled=false;return}
  if(a==='del'){modal('보낸 파일 삭제','이 파일을 관리자 보관함에서 지울까요? 지우면 되돌릴 수 없어요.',[['취소',close],['지우기',async()=>{close();try{await sbRpc('admin_delete',{p_pw:admPw(),p_id:Number(id)});toast('지웠어요');renderAdmin()}catch(_){toast('지우지 못했어요')}},1]]);return}
  if(a==='all'){const last=GROUPS.map(g=>admShown().find(x=>x.gid===g)).filter(Boolean);if(!last.length){toast('보낸 파일이 없어요');return}b.disabled=true;
@@ -1780,14 +1781,123 @@ function docxFiles(B,title){const imgs=B.filter(b=>b.t==='figs').flatMap(b=>b.it
 /* 압축 없는(store) zip */
 const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
 const crc32=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
-function zipStore(files){const te=new TextEncoder(),parts=[],cen=[];let off=0;const d=new Date(),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
+function zipStore(files,mt){const te=new TextEncoder(),parts=[],cen=[];let off=0;const d=new Date(),dt=((d.getFullYear()-1980)<<9)|((d.getMonth()+1)<<5)|d.getDate(),tm=(d.getHours()<<11)|(d.getMinutes()<<5)|(d.getSeconds()>>1);
  Object.entries(files).forEach(([name,txt])=>{const nb=te.encode(name),data=typeof txt==='string'?te.encode(txt):txt,crc=crc32(data);
   const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,tm,true);h.setUint16(12,dt,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,nb.length,true);h.setUint16(28,0,true);
   parts.push(new Uint8Array(h.buffer),nb,data);
   const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(10,0,true);c.setUint16(12,tm,true);c.setUint16(14,dt,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
   cen.push(new Uint8Array(c.buffer),nb);off+=30+nb.length+data.length});
  const cs=cen.reduce((a,x)=>a+x.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,Object.keys(files).length,true);e.setUint16(10,Object.keys(files).length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
- return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
+ return new Blob([...parts,...cen,new Uint8Array(e.buffer)],{type:mt||'application/vnd.openxmlformats-officedocument.wordprocessingml.document'})}
+
+/* ---------- 발표자료 (.pptx): Word와 같은 문서 모델(B)로 16:9 슬라이드를 만듦 ---------- */
+const PX={W:13.333,H:7.5,E:v=>Math.round(v*914400),L:0.6,R:0.6,T:1.5,B:6.85};
+const PXF='Malgun Gothic',PXFE='맑은 고딕';
+function pxW(ch,sz){const c=ch.charCodeAt(0);if(ch===' ')return sz*0.3;if(c>=0x1100&&c<=0x11FF||c>=0x2E80)return sz*1.0;if(/[A-Z0-9%]/.test(ch))return sz*0.62;return sz*0.52}
+function pxLines(s,wIn,sz){const max=wIn*72*0.9;let n=0;String(s??'').split('\n').forEach(seg=>{let w=0,l=1;for(const ch of seg){const cw=pxW(ch,sz);if(w+cw>max){l++;w=cw}else w+=cw}n+=l});return Math.max(1,n)}
+const pxLH=(sz,ls=1.2)=>sz*ls/72;
+function pxRun(t,o){return `<a:r><a:rPr lang="ko-KR" altLang="en-US" sz="${Math.round(o.sz*100)}" b="${o.b?1:0}" dirty="0"><a:solidFill><a:srgbClr val="${o.color||DK.ink}"/></a:solidFill><a:latin typeface="${PXF}"/><a:ea typeface="${PXFE}"/><a:cs typeface="${PXF}"/></a:rPr><a:t>${xe(t)}</a:t></a:r>`}
+function pxParas(lines,o){return lines.map(l=>{const L=typeof l==='string'?{t:l}:l,q={...o,...L};
+ return `<a:p><a:pPr algn="${{c:'ctr',r:'r'}[q.al]||'l'}"><a:lnSpc><a:spcPct val="${Math.round((q.ls||1.2)*100000/1.2)}"/></a:lnSpc><a:spcBef><a:spcPts val="${Math.round((q.bef||0)*100)}"/></a:spcBef></a:pPr>${L.t?pxRun(L.t,q):''}<a:endParaRPr lang="ko-KR" altLang="en-US" sz="${Math.round(q.sz*100)}" dirty="0"/></a:p>`}).join('')}
+function pxSp(S,{x,y,w,h,fill,line,lw=1,geom='rect',paras,o={sz:14},anchor='t',ins=0.1,name='도형'}){const E=PX.E,id=S.id++;
+ return `<p:sp><p:nvSpPr><p:cNvPr id="${id}" name="${name} ${id}"/><p:cNvSpPr${!fill&&!line?' txBox="1"':''}/><p:nvPr/></p:nvSpPr><p:spPr><a:xfrm><a:off x="${E(x)}" y="${E(y)}"/><a:ext cx="${E(w)}" cy="${E(h)}"/></a:xfrm><a:prstGeom prst="${geom}"><a:avLst>${geom==='roundRect'?'<a:gd name="adj" fmla="val 7000"/>':''}</a:avLst></a:prstGeom>${fill?`<a:solidFill><a:srgbClr val="${fill}"/></a:solidFill>`:'<a:noFill/>'}${line?`<a:ln w="${Math.round(lw*12700)}"><a:solidFill><a:srgbClr val="${line}"/></a:solidFill></a:ln>`:'<a:ln><a:noFill/></a:ln>'}</p:spPr><p:txBody><a:bodyPr wrap="square" lIns="${E(ins)}" tIns="${E(ins*0.6)}" rIns="${E(ins)}" bIns="${E(ins*0.6)}" anchor="${anchor}" rtlCol="0"><a:noAutofit/></a:bodyPr><a:lstStyle/>${paras&&paras.length?pxParas(paras,o):'<a:p><a:endParaRPr lang="ko-KR" altLang="en-US" dirty="0"/></a:p>'}</p:txBody></p:sp>`}
+function pxPic(S,{x,y,w,h,img,cap}){const E=PX.E,id=S.id++;S.imgs.push(img);const rid='rIdI'+S.imgs.length;
+ return `<p:pic><p:nvPicPr><p:cNvPr id="${id}" name="그림 ${id}" descr="${xe(cap||'')}"/><p:cNvPicPr><a:picLocks noChangeAspect="1"/></p:cNvPicPr><p:nvPr/></p:nvPicPr><p:blipFill><a:blip r:embed="${rid}"/><a:stretch><a:fillRect/></a:stretch></p:blipFill><p:spPr><a:xfrm><a:off x="${E(x)}" y="${E(y)}"/><a:ext cx="${E(w)}" cy="${E(h)}"/></a:xfrm><a:prstGeom prst="rect"><a:avLst/></a:prstGeom></p:spPr></p:pic>`}
+/* 표: 열 너비(인치)와 글자 크기에 맞춰 행 높이를 어림함 */
+function pxRowH(r,cols,sz){let ci=0,h=0;r.forEach(c=>{const sp=c.span||1,w=cols.slice(ci,ci+sp).reduce((a,b)=>a+b,0);ci+=sp;if(c.vm==='c')return;const s=c.sz?Math.min(sz+1,Math.max(sz,c.sz*sz/9.5)):sz;h=Math.max(h,pxLines(c.v,w-0.16,s)*pxLH(s,1.2)+0.11)});return Math.max(0.28,h)}
+function pxTblH(rows,cols,sz){return rows.reduce((a,r)=>a+pxRowH(r,cols,sz),0)}
+function pxTable(S,{x,y,w,t,rows,sz}){const E=PX.E,id=S.id++,tw=t.w.reduce((a,b)=>a+b,0),cols=t.w.map(v=>v/tw*w),hs=rows.map(r=>pxRowH(r,cols,sz));
+ const bd=c=>['lnL','lnR','lnT','lnB'].map(s=>`<a:${s} w="9525" cap="flat" cmpd="sng" algn="ctr"><a:solidFill><a:srgbClr val="${DK.line}"/></a:solidFill><a:prstDash val="solid"/></a:${s}>`).join('');
+ const trs=rows.map((r,ri)=>{const tcs=r.map((c,j)=>{let rs=1;if(c.vm==='r'){let k=ri+1;while(k<rows.length&&rows[k][j]&&rows[k][j].vm==='c'){k++;rs++}}
+   const head=c.b&&c.fill===DK.sky&&ri===0,fill=c.fill||(ri>0&&ri%2===0?DK.sky3:'FFFFFF'),s=c.sz?Math.min(sz+1,Math.max(sz,c.sz*sz/9.5)):sz,sp=c.span||1;
+   const body=c.vm==='c'?'<a:p><a:endParaRPr lang="ko-KR" altLang="en-US" dirty="0"/></a:p>':pxParas(String(c.v??'').split('\n'),{sz:head?sz:s,b:c.b,color:c.color||DK.ink,al:c.al,ls:1.25});
+   return `<a:tc${sp>1?` gridSpan="${sp}"`:''}${rs>1?` rowSpan="${rs}"`:''}${c.vm==='c'?' vMerge="1"':''}><a:txBody><a:bodyPr/><a:lstStyle/>${body}</a:txBody><a:tcPr marL="${E(0.08)}" marR="${E(0.08)}" marT="${E(0.05)}" marB="${E(0.05)}" anchor="${head||(c.b&&c.fill)?'ctr':'t'}">${bd(c)}<a:solidFill><a:srgbClr val="${fill}"/></a:solidFill></a:tcPr></a:tc>`+'<a:tc hMerge="1"><a:txBody><a:bodyPr/><a:lstStyle/><a:p><a:endParaRPr lang="ko-KR" altLang="en-US" dirty="0"/></a:p></a:txBody><a:tcPr/></a:tc>'.repeat(sp-1)}).join('');
+  return `<a:tr h="${E(hs[ri])}">${tcs}</a:tr>`}).join('');
+ return {h:hs.reduce((a,b)=>a+b,0),xml:`<p:graphicFrame><p:nvGraphicFramePr><p:cNvPr id="${id}" name="표 ${id}"/><p:cNvGraphicFramePr><a:graphicFrameLocks noGrp="1"/></p:cNvGraphicFramePr><p:nvPr/></p:nvGraphicFramePr><p:xfrm><a:off x="${E(x)}" y="${E(y)}"/><a:ext cx="${E(w)}" cy="${E(hs.reduce((a,b)=>a+b,0))}"/></p:xfrm><a:graphic><a:graphicData uri="http://schemas.openxmlformats.org/drawingml/2006/table"><a:tbl><a:tblPr firstRow="1"/><a:tblGrid>${cols.map(c=>`<a:gridCol w="${E(c)}"/>`).join('')}</a:tblGrid>${trs}</a:tbl></a:graphicData></a:graphic></p:graphicFrame>`}}
+/* 긴 표는 머리행을 되풀이하며 여러 장으로 나눔(세로 병합은 다음 장에서 다시 씀) */
+function pxSplit(t,avail,sz0=12,min=9.5){const tw=t.w.reduce((a,b)=>a+b,0),cols=t.w.map(v=>v/tw*(PX.W-PX.L-PX.R)),head=t.rows[0]&&t.rows[0].every(c=>c.b&&c.fill===DK.sky)?[t.rows[0]]:[],body=t.rows.slice(head.length);
+ for(let sz=sz0;sz>=min;sz-=0.5){if(pxTblH(t.rows,cols,sz)<=avail)return [{rows:t.rows,sz}]}
+ const sz=min,out=[];let cur=[],h=pxTblH(head,cols,sz);const org=[];
+ body.forEach(r=>{r.forEach((c,j)=>{if(c.vm==='r'||!c.vm)org[j]=c});const rh=pxRowH(r,cols,sz);
+  if(cur.length&&h+rh>avail){out.push(cur);cur=[];h=pxTblH(head,cols,sz)}
+  cur.push(cur.length?r:r.map((c,j)=>c.vm==='c'&&org[j]?{...org[j],vm:'r'}:c));h+=rh});
+ if(cur.length)out.push(cur);
+ return out.map(rs=>({rows:[...head,...rs.map((r,i)=>r.map((c,j)=>c.vm==='r'&&!(rs[i+1]&&rs[i+1][j]&&rs[i+1][j].vm==='c')?{...c,vm:null}:c))],sz}))}
+/* 글 상자: 들어가는 가장 큰 글자 크기를 고름 */
+function pxFit(paras,w,h,sizes=[20,18,17,16,15,14]){for(const sz of sizes){const H=paras.reduce((a,p,i)=>a+pxLines(p,w-0.2,sz)*pxLH(sz,1.5)+(i?sz*0.5/72:0),0)+0.12;if(H<=h)return sz}return 0}
+function pxSentences(t){return String(t).split(/(?<=[.다음함임])\s+/).filter(Boolean)}
+/* 문서 모델 → 슬라이드 계획(보내 주신 그림 순서) */
+function pptPlan(B){const secs=[];let c={h:'',items:[]};B.forEach(b=>{if(b.t==='h1'){secs.push(c);c={h:b.v,items:[]}}else if(b.t!=='pb')c.items.push(b)});secs.push(c);
+ const T=B.find(b=>b.t==='title')||{v:'사업계획서',sub:''},P=[];P.push({k:'cover',title:T.v,sub:T.sub,table:secs[0].items.find(b=>b.t==='table')});
+ const tb=s=>s.items.find(b=>b.t==='table');
+ secs.slice(1).forEach(s=>{const h=s.h.replace(/^\d+\.\s*/,'');
+  if(/^논리모형/.test(h)){const t=s.items.find(b=>b.t==='table'&&b.lm);if(t)P.push({k:'lm',title:s.h,t});return}
+  if(/^사업 개요/.test(h)){if(tb(s))P.push({k:'table',title:s.h,t:tb(s)});return}
+  if(/^사업의 필요성/.test(h)){const G=[];let g=null,lab='';
+   s.items.forEach(b=>{if(b.t==='h2'||b.t==='h3'){if(g&&!g.ps.length&&!g.figs&&b.t==='h3'&&G[G.length-1]===g){G.pop();lab=g.h}g={h:b.v.replace(/^■\s*/,''),lab,ps:[]};G.push(g);return}
+    if(!g){g={h:s.h,lab:'',ps:[]};G.push(g)}
+    if(b.t==='p'||b.t==='note')g.ps.push(b.v);else if(b.t==='figs')g.figs=b;else if(b.t==='callout')g.callout=b.v});
+   const txt=G.filter(x=>!x.figs&&(x.ps.length)),fig=G.filter(x=>x.figs),at=txt.findIndex(x=>/욕구/.test(x.h)),cut=at<0?txt.length:at+1;
+   [...txt.slice(0,cut),...fig,...txt.slice(cut)].forEach(x=>P.push(x.figs?{k:'figs',label:s.h,title:x.h,figs:x.figs,callout:x.callout}:{k:'text',label:s.h,title:x.h,ps:x.ps}));return}
+  if(/^서비스 지역/.test(h)){if(tb(s))P.push({k:'table',label:s.h,title:'실인원 수 산출근거',t:tb(s)});return}
+  if(/사업 목적/.test(h)){const i=s.items.findIndex(b=>b.t==='h2'&&/사업목표/.test(b.v)),goal=[];for(let k=i+1;i>=0&&k<s.items.length&&s.items[k].t==='p';k++)goal.push(s.items[k].v);if(tb(s))P.push({k:'table',title:s.h,top:goal.join(' '),t:tb(s)});return}
+  if(/전체일정표|성과측정/.test(h)){if(tb(s))P.push({k:'table',title:s.h,t:tb(s)})}});
+ return P}
+/* 슬라이드 그리기 */
+function pptBuild(B,docTitle){const plan=pptPlan(B),slides=[],cw=PX.W-PX.L-PX.R;
+ const frame=(label,title)=>{const S={id:2,imgs:[],sh:[],bg:null};if(label)S.sh.push(pxSp(S,{x:PX.L,y:0.38,w:cw,h:0.4,paras:[label],o:{sz:13,b:1,color:DK.blue},ins:0,name:'구분'}));
+  S.sh.push(pxSp(S,{x:PX.L,y:label?0.72:0.5,w:cw,h:0.7,paras:[title],o:{sz:title.length>34?22:26,b:1,color:DK.navy},ins:0,anchor:'t',name:'제목'}));slides.push(S);return S};
+ plan.forEach(p=>{
+  if(p.k==='cover'){const S={id:2,imgs:[],sh:[],bg:DK.navy};slides.push(S);const tsz=p.title.length>30?30:p.title.length>20?34:40;
+   S.sh.push(pxSp(S,{x:0.9,y:1.35,w:11.5,h:0.45,paras:['사회복지공동모금회 프로포절 · 사업계획서'],o:{sz:15,b:1,color:'9CC3EE'},ins:0,name:'구분'}));
+   S.sh.push(pxSp(S,{x:0.9,y:1.9,w:11.5,h:1.9,paras:[p.title],o:{sz:tsz,b:1,color:'FFFFFF',ls:1.3},ins:0,anchor:'t',name:'제목'}));
+   if(p.sub)S.sh.push(pxSp(S,{x:0.9,y:3.85,w:11.5,h:0.5,paras:[p.sub],o:{sz:18,color:'DCEEFB'},ins:0,name:'부제'}));
+   if(p.table){const r=pxTable(S,{x:0.9,y:4.75,w:11.5,t:p.table,rows:p.table.rows,sz:13});S.sh.push(r.xml)}return}
+  if(p.k==='lm'){const t=p.t,hd=t.rows[0].filter((c,j)=>j%2===0),gs=[];for(let i=1;i<t.rows.length;i++){const r=t.rows[i];if(r.length===1&&r[0].span===9){gs.push({lab:r[0].v,cells:(t.rows[i+1]||[]).filter((c,j)=>j%2===0)});i++}else if(r.length===1)gs.push({lab:r[0].v,cells:[]})}
+   const gap=0.32,bw=(cw-4*gap)/5,xs=[0,1,2,3,4].map(j=>PX.L+j*(bw+gap));let S=null,y=0;
+   const start=()=>{S=frame('',p.title);y=1.45;hd.forEach((c,j)=>{S.sh.push(pxSp(S,{x:xs[j],y,w:bw,h:0.5,fill:c.fill,geom:'roundRect',paras:[c.v],o:{sz:15,b:1,color:'FFFFFF',al:'c'},anchor:'ctr',name:'머리'}));if(j<4)S.sh.push(pxSp(S,{x:xs[j]+bw,y,w:gap,h:0.5,paras:['▶'],o:{sz:11,color:j?'D6336C':'8A5A9E',al:'c'},anchor:'ctr',ins:0,name:'화살표'}))});y+=0.65};
+   start();gs.forEach(g=>{const sz=11,bh=Math.max(0.9,...g.cells.map(c=>pxLines(c.v,bw-0.2,sz)*pxLH(sz,1.3)+0.25)),need=0.42+bh+0.15;if(y+need>PX.B+0.2&&y>2.2)start();
+    S.sh.push(pxSp(S,{x:PX.L,y,w:cw,h:0.38,paras:[g.lab],o:{sz:15,b:1,color:'D6336C'},ins:0.02,name:'성과목표'}));y+=0.42;
+    g.cells.forEach((c,j)=>{S.sh.push(pxSp(S,{x:xs[j],y,w:bw,h:bh,fill:c.fill||'FFFFFF',line:c.bc||DK.line,lw:1.25,geom:'roundRect',paras:String(c.v||'').split('\n'),o:{sz,color:DK.ink,ls:1.3},name:'상자'}));if(j<4)S.sh.push(pxSp(S,{x:xs[j]+bw,y,w:gap,h:bh,paras:['▶'],o:{sz:11,color:'D6336C',al:'c'},anchor:'ctr',ins:0,name:'화살표'}))});y+=bh+0.15});return}
+  if(p.k==='text'){const w=cw,h=PX.B-PX.T;let chunks=[p.ps];const sz0=pxFit(p.ps,w,h);
+   if(!sz0){chunks=[];let cur=[];const parts=p.ps.flatMap(x=>pxFit([x],w,h,[16])?[x]:pxSentences(x));parts.forEach(x=>{if(cur.length&&!pxFit([...cur,x],w,h,[16])){chunks.push(cur);cur=[]}cur.push(x)});if(cur.length)chunks.push(cur)}
+   chunks.forEach((ps,i)=>{const S=frame(p.label,p.title+(i?' (계속)':'')),sz=pxFit(ps,w,h)||14;S.sh.push(pxSp(S,{x:PX.L,y:PX.T,w,h,paras:ps.map((t,k)=>({t,bef:k?sz*0.5:0})),o:{sz,color:DK.ink,ls:1.5},ins:0.1,name:'본문'}))});return}
+  if(p.k==='figs'){const S=frame(p.label,p.title),its=p.figs.items,n=its.length,gap=0.3,fw=(cw-(n-1)*gap)/n;let ch=p.callout?(n>2?3.3:3.45):5.1;
+   let csz=0,cbh=0;if(p.callout){for(const sz of [16,15,14,13,12]){cbh=pxLines(p.callout,cw-0.4,sz)*pxLH(sz,1.45)+0.3;if(PX.T+ch+0.2+cbh<=PX.B+0.15){csz=sz;break}}if(!csz){csz=12;ch=Math.max(2.4,PX.B-PX.T-0.2-cbh)}}
+   its.forEach((it,j)=>{const x=PX.L+j*(fw+gap);S.sh.push(pxSp(S,{x,y:PX.T,w:fw,h:ch,fill:'FFFFFF',line:DK.line,lw:1,geom:'roundRect',name:'그림 틀'}));
+    const im=it.png;if(im&&im.bytes){const aw=fw-0.3,ah=ch-0.75;let iw=aw,ih=aw*im.h/im.w;if(ih>ah){ih=ah;iw=ah*im.w/im.h}S.sh.push(pxPic(S,{x:x+(fw-iw)/2,y:PX.T+0.15+(ah-ih)/2,w:iw,h:ih,img:im,cap:it.cap}))}
+    S.sh.push(pxSp(S,{x:x+0.1,y:PX.T+ch-0.5,w:fw-0.2,h:0.4,paras:[it.cap],o:{sz:12,b:1,color:DK.blue,al:'c'},anchor:'ctr',ins:0,name:'그림 제목'}))});
+   if(p.callout)S.sh.push(pxSp(S,{x:PX.L,y:PX.T+ch+0.2,w:cw,h:cbh,fill:DK.sky2,geom:'roundRect',paras:[p.callout],o:{sz:csz,color:DK.navy,ls:1.45},ins:0.2,anchor:'ctr',name:'해석'}));return}
+  if(p.k==='table'){let top=0,topSz=16;if(p.top){topSz=pxFit([p.top],cw,1.2,[17,16,15,14])||14;top=pxLines(p.top,cw-0.5,topSz)*pxLH(topSz,1.45)+0.3}
+   const parts=pxSplit(p.t,PX.B-PX.T-(top?top+0.2:0),13);
+   parts.forEach((pt,i)=>{const S=frame(p.label,p.title+(i?' (계속)':''));let y=PX.T;if(top&&!i){S.sh.push(pxSp(S,{x:PX.L,y,w:cw,h:top,fill:DK.sky2,geom:'roundRect',paras:[p.top],o:{sz:topSz,color:DK.navy,ls:1.45},ins:0.25,anchor:'ctr',name:'사업목표'}));y+=top+0.2}
+    S.sh.push(pxTable(S,{x:PX.L,y,w:cw,t:p.t,rows:pt.rows,sz:pt.sz}).xml)})}});
+ const N=slides.length;slides.forEach((S,i)=>{if(i===0)return;S.sh.push(pxSp(S,{x:PX.L,y:7.02,w:9,h:0.32,paras:[docTitle],o:{sz:10,color:DK.mut},ins:0,name:'바닥글'}));S.sh.push(pxSp(S,{x:PX.W-PX.R-2,y:7.02,w:2,h:0.32,paras:[`${i+1} / ${N}`],o:{sz:10,color:DK.blue,al:'r'},ins:0,name:'쪽 번호'}))});
+ return slides}
+function pptxFiles(B,title){const slides=pptBuild(B,title),NS='xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships" xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"',X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',RS='http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+ const grp='<p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr><p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>';
+ const F={};let img=0;
+ slides.forEach((S,i)=>{const rels=[`<Relationship Id="rId1" Type="${RS}/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>`];S.imgs.forEach((im,k)=>{img++;F[`ppt/media/image${img}.png`]=im.bytes;rels.push(`<Relationship Id="rIdI${k+1}" Type="${RS}/image" Target="../media/image${img}.png"/>`)});
+  F[`ppt/slides/slide${i+1}.xml`]=`${X}<p:sld ${NS}><p:cSld>${S.bg?`<p:bg><p:bgPr><a:solidFill><a:srgbClr val="${S.bg}"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>`:''}<p:spTree>${grp}${S.sh.join('')}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`;
+  F[`ppt/slides/_rels/slide${i+1}.xml.rels`]=`${X}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">${rels.join('')}</Relationships>`});
+ const clr=(n,v)=>`<a:${n}><a:srgbClr val="${v}"/></a:${n}>`,fnt=`<a:latin typeface="${PXF}"/><a:ea typeface="${PXFE}"/><a:cs typeface=""/>`;
+ const theme=`${X}<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" name="프로포절"><a:themeElements><a:clrScheme name="프로포절"><a:dk1><a:srgbClr val="${DK.ink}"/></a:dk1><a:lt1><a:srgbClr val="FFFFFF"/></a:lt1>${clr('dk2',DK.navy)}${clr('lt2',DK.sky2)}${clr('accent1',DK.blue)}${clr('accent2','D6336C')}${clr('accent3','2F9C84')}${clr('accent4','8A5A9E')}${clr('accent5',DK.gantt)}${clr('accent6','E8A33D')}${clr('hlink',DK.blue)}${clr('folHlink','8A5A9E')}</a:clrScheme><a:fontScheme name="프로포절"><a:majorFont>${fnt}</a:majorFont><a:minorFont>${fnt}</a:minorFont></a:fontScheme><a:fmtScheme name="프로포절"><a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst><a:lnStyleLst><a:ln w="6350"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="12700"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="19050"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst><a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst><a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst></a:fmtScheme></a:themeElements></a:theme>`;
+ const ov=(p,t)=>`<Override PartName="/${p}" ContentType="application/vnd.openxmlformats-officedocument.${t}"/>`;
+ return {'[Content_Types].xml':`${X}<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Default Extension="png" ContentType="image/png"/>${ov('ppt/presentation.xml','presentationml.presentation.main+xml')}${ov('ppt/slideMasters/slideMaster1.xml','presentationml.slideMaster+xml')}${ov('ppt/slideLayouts/slideLayout1.xml','presentationml.slideLayout+xml')}${ov('ppt/theme/theme1.xml','theme+xml')}${ov('ppt/presProps.xml','presentationml.presProps+xml')}${ov('ppt/viewProps.xml','presentationml.viewProps+xml')}${ov('ppt/tableStyles.xml','presentationml.tableStyles+xml')}${slides.map((s,i)=>ov(`ppt/slides/slide${i+1}.xml`,'presentationml.slide+xml')).join('')}<Override PartName="/docProps/core.xml" ContentType="application/vnd.openxmlformats-package.core-properties+xml"/></Types>`,
+  '_rels/.rels':`${X}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RS}/officeDocument" Target="ppt/presentation.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/package/2006/relationships/metadata/core-properties" Target="docProps/core.xml"/></Relationships>`,
+  'docProps/core.xml':`${X}<cp:coreProperties xmlns:cp="http://schemas.openxmlformats.org/package/2006/metadata/core-properties" xmlns:dc="http://purl.org/dc/elements/1.1/" xmlns:dcterms="http://purl.org/dc/terms/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><dc:title>${xe(title)}</dc:title><dcterms:created xsi:type="dcterms:W3CDTF">${new Date().toISOString().slice(0,19)}Z</dcterms:created></cp:coreProperties>`,
+  'ppt/presentation.xml':`${X}<p:presentation ${NS} saveSubsetFonts="1"><p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst><p:sldIdLst>${slides.map((s,i)=>`<p:sldId id="${256+i}" r:id="rIdS${i+1}"/>`).join('')}</p:sldIdLst><p:sldSz cx="12192000" cy="6858000"/><p:notesSz cx="6858000" cy="9144000"/></p:presentation>`,
+  'ppt/_rels/presentation.xml.rels':`${X}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RS}/slideMaster" Target="slideMasters/slideMaster1.xml"/><Relationship Id="rIdT" Type="${RS}/theme" Target="theme/theme1.xml"/><Relationship Id="rIdP" Type="${RS}/presProps" Target="presProps.xml"/><Relationship Id="rIdV" Type="${RS}/viewProps" Target="viewProps.xml"/><Relationship Id="rIdY" Type="${RS}/tableStyles" Target="tableStyles.xml"/>${slides.map((s,i)=>`<Relationship Id="rIdS${i+1}" Type="${RS}/slide" Target="slides/slide${i+1}.xml"/>`).join('')}</Relationships>`,
+  'ppt/presProps.xml':`${X}<p:presentationPr ${NS}/>`,
+  'ppt/viewProps.xml':`${X}<p:viewPr ${NS}><p:normalViewPr><p:restoredLeft sz="15620"/><p:restoredTop sz="94660"/></p:normalViewPr><p:gridSpacing cx="76200" cy="76200"/></p:viewPr>`,
+  'ppt/tableStyles.xml':`${X}<a:tblStyleLst xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main" def="{5C22544A-7EE6-4342-B048-85BDC9FD1C3A}"/>`,
+  'ppt/theme/theme1.xml':theme,
+  'ppt/slideMasters/slideMaster1.xml':`${X}<p:sldMaster ${NS}><p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:effectLst/></p:bgPr></p:bg><p:spTree>${grp}</p:spTree></p:cSld><p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/><p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst><p:txStyles><p:titleStyle/><p:bodyStyle/><p:otherStyle/></p:txStyles></p:sldMaster>`,
+  'ppt/slideMasters/_rels/slideMaster1.xml.rels':`${X}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RS}/slideLayout" Target="../slideLayouts/slideLayout1.xml"/><Relationship Id="rId2" Type="${RS}/theme" Target="../theme/theme1.xml"/></Relationships>`,
+  'ppt/slideLayouts/slideLayout1.xml':`${X}<p:sldLayout ${NS} type="blank" preserve="1"><p:cSld name="빈 화면"><p:spTree>${grp}</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>`,
+  'ppt/slideLayouts/_rels/slideLayout1.xml.rels':`${X}<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${RS}/slideMaster" Target="../slideMasters/slideMaster1.xml"/></Relationships>`,
+  ...F}}
+async function pptSave(B,title,fn){await prepFigs(B);await dlSave({filename:fn,data:zipStore(pptxFiles(B,title),'application/vnd.openxmlformats-officedocument.presentationml.presentation')})}
 
 /* ---------- 인쇄 보기 (HTML) ---------- */
 function printHTML(B,png){const c=x=>'#'+x;let pb=false;
@@ -1836,18 +1946,21 @@ $('#wipe').onclick=()=>{if(!cur)return;const g=cur;$('#mdT').textContent=GN(g)+'
  $('#wpf').onsubmit=e=>{e.preventDefault();go()};setBtns([['취소',close],['확인',go,1]]);$('#ov').classList.add('on');setTimeout(()=>$('#wpw').focus(),30)};
 function wipeAsk(g){if(cur!==g)return;askClear(GN(cur)+' 전체 지우기',GN(cur)+'가 1번부터 12번까지 쓴 내용과 API Integration이 만든 내용을 조 이름, 조원 이름까지 모두 지워요. 같은 조 조원 화면에서도 모두 지워져요. 지운 직후에는 "되돌리기"로 되살릴 수 있어요.',{all:1},GN(cur)+' 내용을 모두 지웠어요')}
 let proCache=null;
-function dlSave(o){if(dls)return dls.save(o);const ext=String(o.filename).split('.').pop(),mime={docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',html:'text/html;charset=utf-8'}[ext]||'application/octet-stream';const url=URL.createObjectURL(new Blob([o.data],{type:mime})),a=document.createElement('a');a.href=url;a.download=o.filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);return Promise.resolve()}
+function dlSave(o){if(dls)return dls.save(o);const ext=String(o.filename).split('.').pop(),mime={docx:'application/vnd.openxmlformats-officedocument.wordprocessingml.document',html:'text/html;charset=utf-8',pptx:'application/vnd.openxmlformats-officedocument.presentationml.presentation'}[ext]||'application/octet-stream';const url=URL.createObjectURL(new Blob([o.data],{type:mime})),a=document.createElement('a');a.href=url;a.download=o.filename;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);return Promise.resolve()}
 function localPro(keys){const pro={};Object.entries(keys).forEach(([k,t])=>{if(!/^n\d/.test(k)){pro[k]=t;return}pro[k]=String(t).split('\n').map(l=>l.trim()).filter(l=>l&&!/^\[(탐색적 욕구조사|질적 조사)\]$/.test(l)).reduce((a,l)=>{if(/^■/.test(l)||!a.length)a.push([]);a[a.length-1].push(l);return a},[]).map(g=>/^■/.test(g[0])?[g[0],...daJoin(g.slice(1))].join('\n'):daJoin(g).join('\n')).join('\n')});return pro}
 function docTitle(){const f=P().f;return (f.name||'사업계획서')}
 function docFn(ext){const f=P().f;return (GN(cur)+'_'+(f.team?f.team+'_':'')+(f.name||'프로포절')).replace(/[\\/:*?"<>|]/g,'').slice(0,70)+'.'+ext}
 function openPV(pro,opt={}){const B=opt.B||docModel(pro),TT=opt.title||docTitle(),FN=ext=>opt.fn?opt.fn+'.'+ext:docFn(ext);let w=$('#pvw');if(!w){w=document.createElement('div');w.id='pvw';w.className='pvw';w.setAttribute('role','dialog');w.setAttribute('aria-label','Word · 인쇄 미리보기');document.body.append(w)}
- w.innerHTML=`<div class="pvbar"><b>A4 가로 미리보기</b><span class="pvsp"></span><button class="tb pri" id="pvW">Word 파일 저장</button><button class="tb" id="pvP">인쇄하기</button><button class="tb" id="pvH">인쇄용 파일 저장</button><button class="tb" id="pvX">닫기</button></div><div class="pvsc"><div class="pvfit"><div class="pvpage doc">${printHTML(B)}</div></div></div>`;
- document.body.classList.add('pv-on');const hasF=B.some(b=>b.t==='figs');if(hasF){['#pvW','#pvH'].forEach(x=>{const e=$(x);if(e){e.disabled=true;e.dataset.t=e.textContent;e.textContent='그림 준비 중…'}});prepFigs(B).then(()=>{['#pvW','#pvH'].forEach(x=>{const e=$(x);if(e){e.disabled=false;e.textContent=e.dataset.t}})})}const fit=()=>{const pg=w.querySelector('.pvpage'),f=w.querySelector('.pvfit');if(!pg)return;const sc=Math.min(1,(w.querySelector('.pvsc').clientWidth-24)/pg.offsetWidth);pg.style.transform=`scale(${sc})`;f.style.height=pg.offsetHeight*sc+'px';f.style.width=pg.offsetWidth*sc+'px'};fit();setTimeout(fit,300);window.onresize=fit;
+ w.innerHTML=`<div class="pvbar"><b>A4 가로 미리보기</b><span class="pvsp"></span><button class="tb pri" id="pvW">Word 파일 저장</button><button class="tb pri" id="pvS">발표자료 저장</button><button class="tb" id="pvP">인쇄하기</button><button class="tb" id="pvH">인쇄용 파일 저장</button><button class="tb" id="pvX">닫기</button></div><div class="pvsc"><div class="pvfit"><div class="pvpage doc">${printHTML(B)}</div></div></div>`;
+ document.body.classList.add('pv-on');const hasF=B.some(b=>b.t==='figs');if(hasF){['#pvW','#pvS','#pvH'].forEach(x=>{const e=$(x);if(e){e.disabled=true;e.dataset.t=e.textContent;e.textContent='그림 준비 중…'}});prepFigs(B).then(()=>{['#pvW','#pvS','#pvH'].forEach(x=>{const e=$(x);if(e){e.disabled=false;e.textContent=e.dataset.t}})})}const fit=()=>{const pg=w.querySelector('.pvpage'),f=w.querySelector('.pvfit');if(!pg)return;const sc=Math.min(1,(w.querySelector('.pvsc').clientWidth-24)/pg.offsetWidth);pg.style.transform=`scale(${sc})`;f.style.height=pg.offsetHeight*sc+'px';f.style.width=pg.offsetWidth*sc+'px'};fit();setTimeout(fit,300);window.onresize=fit;
  const err=e=>{const c=e?.code;if(c==='declined'||e?.name==='AbortError')return;toast(c==='host_unavailable'?'이 앱에서는 파일을 저장할 수 없어요. 브라우저나 컴퓨터에서 열어 저장해 주세요.':c==='rate_limited'?'잠시 후 다시 눌러 주세요.':'파일을 저장하지 못했어요.')};
  $('#pvW').onclick=async()=>{try{await dlSave({filename:FN('docx'),data:zipStore(docxFiles(B,TT))});toast('Word 파일을 저장했어요')}catch(e){err(e)}};
  $('#pvH').onclick=async()=>{const html=`<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><title>${esc(TT)}</title><style>${PRINT_CSS}body{margin:0;background:#EEF3F8}.doc{max-width:1060px;margin:20px auto;padding:30px 40px;box-shadow:0 4px 24px rgba(30,58,95,.15)}.pbtn{position:fixed;top:14px;right:14px;padding:10px 18px;border:0;border-radius:999px;background:#2B6CB0;color:#fff;font-size:14px;cursor:pointer}@media print{body{background:#fff}.doc{box-shadow:none;margin:0;padding:0;max-width:none}.pbtn{display:none}}</style></head><body><button class="pbtn" onclick="print()">인쇄하기</button><div class="doc">${printHTML(B,1)}</div></body></html>`;try{await dlSave({filename:FN('html'),data:html});toast('인쇄용 파일을 저장했어요. 열어서 인쇄해 주세요.')}catch(e){err(e)}};
  $('#pvP').onclick=()=>{try{window.print()}catch(e){toast('이 화면에서는 인쇄 창을 열 수 없어요. "인쇄용 파일 저장"으로 저장한 뒤 열어서 인쇄해 주세요.')}};
+ $('#pvS').onclick=async()=>{const b=$('#pvS');b.disabled=true;try{await pptSave(B,TT,FN('pptx'));toast('발표자료(PowerPoint)를 저장했어요')}catch(e){err(e)}b.disabled=false};
+ if(window.__pvAuto){window.__pvAuto=0;setTimeout(()=>$('#pvS')&&$('#pvS').click(),50)}
  $('#pvX').onclick=()=>{w.remove();document.body.classList.remove('pv-on');window.onresize=null}}
+$('#dlS').onclick=()=>{if(!cur)return;window.__pvAuto=1;$('#dl').click()};
 $('#dl').onclick=async()=>{if(!cur)return;const g=cur;
  if(!isSent(g)){modal('먼저 보내기를 눌러 주세요',`Word · 인쇄는 ${GN(g)}의 프로포절을 관리자에게 보낸 뒤에 할 수 있어요. 지금 보낼까요?`,[['취소',close],['보내고 Word · 인쇄',async()=>{close();const ok=await sendAdmin();if(ok)$('#dl').click()},1]]);return}
  const keys=proseKeys(P()),sig=JSON.stringify(keys);if(proCache&&proCache.g===g&&proCache.sig===sig){openPV(proCache.pro);return}
