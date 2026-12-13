@@ -304,6 +304,7 @@ body[data-view=home] .gonly{display:none!important}
 body[data-view=group] .home{display:none}
 .vban{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin:0 0 22px;padding:18px 22px;border-radius:22px;background:linear-gradient(100deg,var(--band),var(--lav));border:2px solid var(--ln);color:var(--ink);text-decoration:none;transition:transform .2s}.vban:hover{transform:translateY(-2px);border-color:var(--acc)}.vbt{display:flex;flex-direction:column;gap:4px}.vbt b{font:400 24px/1.2 "Jua",sans-serif;color:var(--acc)}.vbt span{font-size:15px;color:var(--mut)}.vbg{flex:none;background:var(--acc);color:#fff;border-radius:999px;padding:9px 18px;font:400 18px "Jua",sans-serif}@media(prefers-reduced-motion:reduce){.vban{transition:none}}
 .hint2{margin:0 0 20px;font:400 20px/1.4 "Gaegu",cursive;color:var(--lavi)}
+.card .cn small{font-size:20px;font-weight:700;color:var(--ink)}.cbar{display:block;height:8px;border-radius:99px;background:color-mix(in srgb,var(--t) 22%,#fff);overflow:hidden}.cbar i{display:block;height:100%;border-radius:99px;background:color-mix(in srgb,var(--t) 80%,var(--ink))}.cpc{font-size:14px;color:var(--mut)}.cpc b{font-size:18px;color:var(--ink)}.cmb,.cnm{font-size:14.5px;line-height:1.45;color:var(--ink);word-break:keep-all}.cnm{font-weight:700}.card.son .ct{display:none}
 .cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
 .card{display:flex;flex-direction:column;gap:10px;padding:22px 22px 20px;border-radius:22px;background:color-mix(in srgb,var(--t) 16%,var(--bg));border:2px solid color-mix(in srgb,var(--t) 55%,var(--bg));color:var(--ink);text-decoration:none;min-height:200px;position:relative;overflow:hidden;transition:transform .2s}
 .card:hover{transform:translateY(-3px)}
@@ -473,7 +474,7 @@ const setK=(g,k,v)=>{if(k.startsWith('f_'))D[g].f[k.slice(2)]=v;else D[g][k]=v};
 
 /* 저장: 칸·표 하나가 문서 하나. 조원끼리 서로 다른 칸을 동시에 써도 덮어쓰지 않음 */
 const pend=new Map();let ft=0;
-function touch(k){pend.set(cur+'|'+k,true);saveLocal();clearTimeout(ft);ft=setTimeout(flush,700);if(live)$('#st').textContent='저장 중…';progress()}
+function touch(k){pend.set(cur+'|'+k,true);try{const pc=score(P()).pc;if(D[cur].sum!==pc){D[cur].sum=pc;pend.set(cur+'|sum',true)}}catch(e){}saveLocal();clearTimeout(ft);ft=setTimeout(flush,700);if(live)$('#st').textContent='저장 중…';progress()}
 const localAt=new Map();
 async function flush(){if(!db){pend.clear();return}const ks=[...pend.keys()];pend.clear();const now=Date.now();
  /* 보내는 값과 시각을 먼저 고정: 저장하는 사이에 들어온 옛 값이 다시 덮어쓰지 못하게 */
@@ -549,7 +550,16 @@ function logic(){const el=$('#lm');if(!el)return;const p=P(),{req,self}=sums();
  el.innerHTML=box('투입',[req+self?`예산 ${won(req+self)}원`:'',...p.staff.map(s=>s.name).filter(Boolean),...p.res.map(r=>r.name).filter(Boolean)].filter(Boolean))+box('활동',p.prog.map(r=>r.program).filter(Boolean))+box('산출',p.goals.flatMap(g=>(g.items||[]).map(x=>x.output)).filter(Boolean))+box('성과',[...p.goals.map(g=>g.outcome).filter(Boolean),...(p.f.goalmain?['사업목표: '+p.f.goalmain]:[])])}
 
 const LOCK='<svg class="lk" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10.5" width="14" height="10" rx="3" fill="currentColor"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
-function renderHome(){$('#home').innerHTML=`<a class="vban" href="village.html"><span class="vbt"><b>새싹 마을 메타버스</b><span>말랑 친구들과 마을을 걸으며 조 결성부터 사업 진행까지 미리 체험해요</span></span><span class="vbg">마을로 가기 →</span></a><p class="hint2">우리 조를 누르고 조 비밀번호를 넣으면 들어갈 수 있어요.</p><div class="cards">${GROUPS.map((g,i)=>`<a class="card" href="#${g}" style="--t:${TINT[i]}"><span class="cn">${GN(g)}</span><span class="ct">${LOCK}비밀번호로 잠겨 있어요</span><span class="cp">들어가기 →</span></a>`).join('')}</div>`}
+function renderHome(){$('#home').innerHTML=`<a class="vban" href="village.html"><span class="vbt"><b>새싹 마을 메타버스</b><span>말랑 친구들과 마을을 걸으며 조 결성부터 사업 진행까지 미리 체험해요</span></span><span class="vbg">마을로 가기 →</span></a><p class="hint2">우리 조를 누르고 조 비밀번호를 넣으면 들어갈 수 있어요.</p><div class="cards">${cardsHTML()}</div>`;if(Date.now()-hsAt>4000){hsAt=Date.now();loadHome()}}
+/* 첫 화면: 조별 작성률과 조 이름·조원·사업명 */
+const HS={};let hsAt=0;
+function sumOf(p){const f=(p&&p.f)||{};let pc=0;try{pc=score(p).pc||0}catch(e){}return {team:String(f.team||'').trim(),members:String(f.members||'').trim(),name:String(f.name||'').trim(),pc}}
+function docsToP(docs){const p=BLANK();docs.forEach(d=>{const r=d.data();if(!r||!('v' in r))return;const k=d.id;if(k.startsWith('f_'))p.f[k.slice(2)]=r.v;else p[k]=r.v});return p}
+function cardsHTML(){return GROUPS.map((g,i)=>{const s=HS[g]||sumOf(D[g]),on=s.pc>0||s.team||s.members||s.name;
+ return `<a class="card${on?' son':''}" href="#${g}" style="--t:${TINT[i]}"><span class="cn">${GN(g)}${s.team?`<small> · ${esc(s.team)}</small>`:''}</span><span class="cbar" aria-label="작성률 ${s.pc}%"><i style="width:${s.pc}%"></i></span><span class="cpc"><b>${s.pc}%</b> ${s.pc>=100?'작성 완료':on?'작성 중':'아직 시작 전'}</span>${on?`${s.members?`<span class="cmb">👥 ${esc(s.members)}</span>`:''}${s.name?`<span class="cnm">📝 ${esc(s.name)}</span>`:''}`:''}<span class="ct">${LOCK}비밀번호로 잠겨 있어요</span><span class="cp">들어가기 →</span></a>`}).join('')}
+setInterval(()=>{if(document.body.dataset.view==='home'&&!document.hidden)loadHome()},20000);
+function homeCards(){if(document.body.dataset.view!=='home')return;const c=document.querySelector('#home .cards');if(c)c.innerHTML=cardsHTML()}
+async function loadHome(){if(!isSb())return;try{const rows=await sbRpc('group_summary',{});(rows||[]).forEach(r=>{if(GROUPS.includes(r.gid))HS[r.gid]={team:String(r.team||'').trim(),members:String(r.members||'').trim(),name:String(r.name||'').trim(),pc:Math.max(0,Math.min(100,Number(r.pc)||0))}});homeCards()}catch(e){}}
 
 /* 조 비밀번호: 원문 대신 해시만 둠 */
 const PWH={g1:'16uvmwn',g2:'18oluwk',g3:'182p48l',g4:'14vo88i',g5:'149rhkj',g6:'163hpkg',g7:'15hkywh',g8:'12lig8u',g9:'11zlpkv',g10:'1vk0vho',g11:'1w5xm5p',g12:'1wrr9wq'};
@@ -1802,7 +1812,7 @@ if(window.claude?.use){
  claude.use('downloads').then(d=>{if(d)dls=d}).catch(()=>{});
  claude.use('db').then(x=>{if(!x){if(cur)$('#st').textContent='로그인하지 않아 이 브라우저에만 저장돼요';return}db=x;
   subscribe()}).catch(()=>{});
-}else{db=sbDb();batRefresh();if(location.hash==='#admin')route();else if(cur){if(!sbPw(cur)){setUnlock(null);route()}else subscribe()}}
+}else{db=sbDb();batRefresh();if(document.body.dataset.view==='home'){hsAt=Date.now();loadHome()}if(location.hash==='#admin')route();else if(cur){if(!sbPw(cur)){setUnlock(null);route()}else subscribe()}}
 }
 </script>
 </body>
