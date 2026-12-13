@@ -323,6 +323,7 @@ body[data-view=group] .home{display:none}
 @media(max-width:480px){.cards{grid-template-columns:minmax(0,1fr)}.card{min-height:150px}}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
 .ppq .ppsub{font-size:12.5px;font-weight:700;color:var(--mut)}.ppq .pphc{width:300px}.ppq td.ppre{text-align:center;color:var(--mut);font-variant-numeric:tabular-nums}.ppq textarea{width:100%;min-height:44px;border:0;background:transparent;resize:vertical;font:inherit;font-size:14px;line-height:1.45;padding:4px 6px;border-radius:8px;color:inherit}.ppq textarea:focus{background:var(--accs);outline:2px solid var(--acc)}.ppq tr.ppoff td{background:light-dark(#faf6f8,#1e161c)}.ppq tr.ppoff td:not(:first-child){text-align:center}.ppok{display:block;font-size:12px;color:light-dark(#1f9e89,#26b598)}.pps2{text-align:center}.pps2 b{display:block;font-size:15.5px;color:var(--acc);font-variant-numeric:tabular-nums}.pps2 small{font-size:12px;color:var(--mut)}.ft.ppq tfoot th small{display:block;font-weight:400;font-size:11.5px;color:var(--mut)}.btnres:disabled{opacity:.45;cursor:not-allowed}
+.ppsumb{display:inline-flex;align-items:center;font:400 17px "Jua",sans-serif;background:var(--acc);color:#fff;border:1.5px solid var(--acc);border-radius:999px;padding:0 18px;min-height:40px;white-space:nowrap;cursor:pointer}.ppsumb:disabled{opacity:.6}.ppsum ul{margin:8px 0 6px 18px;display:flex;flex-direction:column;gap:6px}.ppkw{display:inline-block;background:var(--acc);color:#fff;border-radius:8px;padding:1px 8px;margin-right:4px;font-size:13px}
 .pph4{font:400 18px "Jua",sans-serif;color:var(--ink);margin:6px 0 -4px}
 .pptiles{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.pptile b{font-size:28px}.pptile em{display:block;font-style:normal;font-size:12.5px;color:var(--mut);margin-top:4px}
 .ppcharts{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px}.ppcharts.one{grid-template-columns:1fr}
@@ -728,6 +729,7 @@ $('#form').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
  else if('pprow' in b.dataset)ppRowAI();
  else if('pppost' in b.dataset)ppPostAI();
  else if('ppana' in b.dataset)ppAna();
+ else if('ppsum' in b.dataset)ppSum();
  else if('ppres' in b.dataset){ppShow=!ppShow;ppRefresh();if(ppShow){$('#ppResIn')?.scrollIntoView({behavior:'smooth',block:'start'});const q=P();if(!(q.ppa&&q.ppa.sig===ppSig()))ppAna()}}
  else if(b.dataset.fgauto)fgAuto(b.dataset.fgauto==='all'?null:Number(b.dataset.fgauto));
  else if(b.dataset.fgadd!=null)fgAdd(b.dataset.fgadd);
@@ -1441,7 +1443,7 @@ async function ppRowAI(){const p=P(),g=cur,v=p.pp;if(ppRowBusy||!v)return;const 
   ppRowBusy=false;ppRefresh();toast(`${empty.length?`이용자 ${fresh.size}명의 사전 검사를 채우고 `:''}선정 ○ ${oc}명 · 미선정 X ${xc}명으로 정했어요`,()=>{if(cur!==g)return;const q=P();Object.entries(prev).forEach(([k,o])=>{q[k]=o||{pre:{},need:''};touch(k)});ppRefresh()})}
  catch(err){ppRowBusy=false;ppRefresh();if(cur===g)toast(err?.code==='rate_limited'?'요청이 많아요. 잠시 후 다시 해 봐요.':'사전 검사를 채우지 못했어요.')}}
 /* ---------- 12번 사후 검사 · 분석결과 ---------- */
-let ppShow=false,ppPostBusy=false,ppaBusy=false;
+let ppShow=false,ppPostBusy=false,ppaBusy=false,ppsBusy=false;
 const ppRg=m=>[1,5];/* 모든 척도는 5점 척도의 문항 평균(1~5점), 총점이 아님 */
 const ppScTidy=sc=>String(sc||'').replace(/\s*[\(（][^)）]*\d+\s*[~\-–]\s*\d+[^)）]*[\)）]/g,'').replace(/\s*\d+\s*[~\-–]\s*\d+\s*점/g,'').trim();
 const ppSelIds=()=>(P().pp?.ids||[]).filter(id=>ppRow(id).sel==='o');
@@ -1509,7 +1511,25 @@ function ppResHTML(){const p=P(),v=p.pp,ms=v.ms||[],T=ms.map(m=>ppTest(m)),sel=p
  <h4 class="pph4">⑤ 이용자별 사전·사후 비교표</h4>${ind}
  <div class="lh" style="margin-top:6px"><h4 class="pph4" style="margin:0">⑥ 내용 분석 (사전 어려움 → 사후 변화)</h4><button class="ai cbb loc" data-ppana ${ppaBusy?'disabled':''}>${ppaBusy?'API Integration 분석 중…':LB('API Integration','자동 분석')}</button></div>
  ${a?content:`<p class="no-i">${ppaBusy?'API Integration이 사전 어려움과 변화 내용을 분석하고 있어요…':sample?'API Integration을 누르면 사전 어려움과 변화 내용을 범주로 묶어 내용 분석을 해 줘요.':'claude.ai에 로그인한 화면에서 API Integration이 내용 분석을 해 줘요.'}</p>`}
- <div class="rai big"><b>⑦ 종합 해석과 시사점</b>${a?`<p>${esc(a.summary||'')}</p>${a.implication?`<p><b>사업에 주는 시사점</b><br>${esc(a.implication)}</p>`:''}`:`<p class="no-i">내용 분석이 끝나면 종합 해석이 나와요.</p>`}</div></div>`}
+ <div class="rai big"><b>⑦ 종합 해석과 시사점</b>${a?`<p>${esc(a.summary||'')}</p>${a.implication?`<p><b>사업에 주는 시사점</b><br>${esc(a.implication)}</p>`:''}`:`<p class="no-i">내용 분석이 끝나면 종합 해석이 나와요.</p>`}</div>${ppSumHTML()}</div>`}
+/* 12번 ⑧ 분석결과 요약 → 발표자료 마지막 장 「프로그램을 통한 기대방향」 */
+function ppSumStats(){const v=P().pp,ms=v.ms||[];return ms.map(m=>{const t=ppTest(m);return t.n?{name:m.name,dir:m.dir||'up',pre:+t.mPre.toFixed(2),post:+t.mPost.toFixed(2),rate:+t.rate.toFixed(1),p:t.p,better:t.better,n:t.n,gain:t.gain}:null}).filter(Boolean)}
+function ppSumLoc(){const p=P(),S=ppSumStats(),a=p.ppa&&p.ppa.sig===ppSig()?p.ppa:null,sel=ppSelIds(),tg=p.f.p_target?p.f.p_target+' ':'',up=S.filter(s=>s.gain>0),pts=[];
+ S.forEach(s=>{const sg=s.p!=null&&s.p<.05;pts.push({kw:s.name,text:`평균 **${s.pre.toFixed(2)}→${s.post.toFixed(2)}점**(${s.rate>0?'+':''}${s.rate}%)${sg?', 통계적으로 유의한':''} ${s.gain>0?'개선':'변화'} → ${s.name} ${s.dir==='down'?'완화':'향상'} 기대`})});
+ if(a&&(a.post||[]).length)pts.push({kw:'참여자 변화',text:`**${a.post.slice(0,3).map(x=>x.cat).join(', ')}** 등 일상의 변화를 경험`});
+ pts.push({kw:'지속 방향',text:'사업 종료 후에도 **자조 모임**과 지역 연계로 변화가 이어지도록 지원'});
+ return {head:up.length?`${tg}${sel.length}명이 참여한 결과, ${up.map(s=>s.name).join('·')} ${up.length===S.length&&S.length>1?'모두 ':''}좋아지는 방향으로 변화함`:`${tg}${sel.length}명의 사전·사후 검사 결과`,points:pts.slice(0,5),stats:S}}
+function ppSumHTML(){const p=P(),s=p.pps,old=s&&s.sig!==ppSig(),md=t=>esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>');
+ return `<div class="lh" style="margin-top:14px"><h4 class="pph4" style="margin:0">⑧ 분석결과 요약 · 프로그램을 통한 기대방향</h4><button class="ppsumb" data-ppsum ${ppsBusy?'disabled':''}>${ppsBusy?'요약하는 중…':s?'다시 요약':'분석결과 요약'}</button></div>
+ ${s&&!ppsBusy?`<div class="rai big ppsum">${old?'<p class="no-i">검사 결과가 바뀌었어요. 「다시 요약」을 눌러 주세요.</p>':''}<p><b>${esc(s.head||'')}</b></p><ul>${(s.points||[]).map(x=>`<li><b class="ppkw">${esc(x.kw)}</b> ${md(x.text)}</li>`).join('')}</ul><p class="no-i">이 요약은 발표자료 마지막 장 「프로그램을 통한 기대방향」에 들어가요.</p></div>`:`<p class="no-i">${ppsBusy?'①~⑦ 결과를 묶어 요약하고 있어요…':'「분석결과 요약」을 누르면 ①~⑦ 결과를 묶어 프로그램을 통한 기대방향으로 정리해 줘요. 발표자료 마지막 장에 들어가요.'}</p>`}`}
+async function ppSum(){const p=P(),g=cur,v=p.pp;if(ppsBusy||!v)return;if(!ppSelIds().length||!ppSumStats().length){toast('사전·사후 점수가 있는 이용자가 없어요. 검사 결과를 먼저 만들어 주세요.');return}
+ ppsBusy=true;ppRefresh();const L=ppSumLoc(),a=p.ppa&&p.ppa.sig===ppSig()?p.ppa:null;let o=null;
+ if(sample){const stat=L.stats.map(s=>`${s.name}(${s.dir==='down'?'낮을수록 좋음':'높을수록 좋음'}): 사전 ${s.pre} → 사후 ${s.post}, 변화율 ${s.rate}%, ${ppP(s.p)}, 개선 ${s.better}/${s.n}명`).join('\n');
+  const prompt=`너는 사회복지 프로그램 평가 전문가다. 아래 사전·사후 검사 분석결과를 발표자료 마지막 장 「프로그램을 통한 기대방향」에 넣을 요약으로 만들어라.\n[대상] ${p.f.p_target||'-'}\n[사업명] ${p.f.name||'-'}\n[프로그램] ${(p.prog||[]).map(x=>x.program).filter(Boolean).join(', ')||'-'}\n[양적 결과]\n${stat}\n[내용 분석] 사전 어려움: ${a?(a.pre||[]).map(x=>x.cat).join(', '):'-'} / 사후 변화: ${a?(a.post||[]).map(x=>x.cat).join(', '):'-'}\n[종합 해석] ${a?a.summary:'-'}\n[시사점] ${a?a.implication||'-':'-'}\n\n규칙\n1. head: 결과 전체를 한 문장(40자 안팎)으로, "~함" 체.\n2. points: 4개. kw는 핵심어(2~7자), text는 35~50자 한 문장으로 "~기대됨/~함" 체. 측정 영역 결과(수치 포함), 참여자 변화, 사업 이후 기대방향을 고루 담는다. 가장 중요한 수치나 낱말은 **굵게** 표시한다.\n3. 위에 없는 수치를 만들지 않는다.\nJSON 객체만 출력: {"head":"..","points":[{"kw":"..","text":".."}]}`;
+  try{const r=await sample.json(prompt,{modelTier:'complex'});if(r&&Array.isArray(r.points)){const pts=r.points.map(x=>({kw:String(x?.kw||'').trim().slice(0,12),text:String(x?.text||'').trim()})).filter(x=>x.kw&&x.text).slice(0,5);if(pts.length)o={head:String(r.head||L.head).trim(),points:pts}}}catch(e){}}
+ ppsBusy=false;if(cur!==g){ppRefresh();return}
+ P().pps={sig:ppSig(),at:Date.now(),head:(o||L).head,points:(o||L).points,stats:L.stats};touch('pps');ppRefresh();toast('분석결과를 요약했어요. 발표자료 마지막 장에 들어가요.')}
+
 
 async function ppPostAI(){const p=P(),g=cur,v=p.pp;if(ppPostBusy||!v)return;const ms=v.ms||[];const sel=ppSelIds().filter(id=>ms.some(m=>ppNum(ppRow(id).pre?.[m.id])!=null));if(!sel.length){toast('사전 점수가 있고 선정(○)된 이용자가 없어요. 사전 검사를 먼저 해 주세요.');return}
  const rg=ms.map(ppRg),progs=(p.prog||[]).map(x=>[x.program,x.act].filter(Boolean).join(': ')).filter(Boolean);ppPostBusy=true;ppRefresh();
@@ -1587,7 +1607,7 @@ $('#form').addEventListener('focusout',()=>setTimeout(()=>{if(deferred&&!typing(
 function applyRemote(g,docs){let ch=false,need=false;
  docs.forEach(d=>{const k=d.id,r=d.data();if(!r||!('v' in r)||pend.has(g+'|'+k))return;const la=localAt.get(g+'|'+k);if(la&&(Number(r.at)||0)<la)return;if(JSON.stringify(getK(g,k)??'')===JSON.stringify(r.v??''))return;
   const v=JSON.parse(JSON.stringify(r.v));setK(g,k,v);ch=true;
-  if(g===cur){if(k==='pp'||k==='ppa'||k.startsWith('ppr_')){ppRefresh();ppFoot();ppFoot2()}else if(k.startsWith('fgn_')||k==='fgi'){fgRefresh()}else if(k.startsWith('vote_')){svRefresh()}else if(k==='svy'){svRefresh()}else if(k==='names'||k==='namesFor'){refreshNames()}else if(k==='ideas'||k==='ideasFor'){refreshIdeas()}else if(k.startsWith('f_')||k==='etc'){const el=document.getElementById('f-'+(k==='etc'?'etc':k.slice(2)));if(el&&el!==document.activeElement)el.value=v??'';if(k==='f_team')badge()}else need=true}});
+  if(g===cur){if(k==='pp'||k==='ppa'||k==='pps'||k.startsWith('ppr_')){ppRefresh();ppFoot();ppFoot2()}else if(k.startsWith('fgn_')||k==='fgi'){fgRefresh()}else if(k.startsWith('vote_')){svRefresh()}else if(k==='svy'){svRefresh()}else if(k==='names'||k==='namesFor'){refreshNames()}else if(k==='ideas'||k==='ideasFor'){refreshIdeas()}else if(k.startsWith('f_')||k==='etc'){const el=document.getElementById('f-'+(k==='etc'?'etc':k.slice(2)));if(el&&el!==document.activeElement)el.value=v??'';if(k==='f_team')badge()}else need=true}});
  if(!ch)return;saveLocal();
  if(!cur)renderHome();else if(g===cur){if(need){if(typing())deferred=true;else rr()}else progress()}}
 
@@ -1740,6 +1760,7 @@ function docModel(pro){const p=P(),f=p.f,PR=k=>pro&&typeof pro[k]==='string'&&pr
  if(brow.length>1)brow.push([C('총계',{span:4,b:1,fill:DK.sky,color:DK.navy,al:'c'}),C(won(tot),{b:1,fill:DK.sky,color:DK.navy,al:'r'})]);
  B.push({t:'table',w:[12,16,24,34,14],rows:brow});
  S('성과측정방법');const mc=LISTS.meas.c;B.push({t:'table',w:[22,26,26,26],rows:[mc.map(c=>H(c[1])),...(p.meas||[]).map(r=>mc.map(([k])=>C(Z(r[k]))))]});
+ if(p.pps&&(p.pps.points||[]).length)B.push({t:'expect',head:p.pps.head||'',points:p.pps.points,stats:p.pps.stats||[]});
  return refDoc(B)}
 
 /* ---------- .docx (WordprocessingML) ---------- */
@@ -1834,6 +1855,7 @@ function dkPlan(B){const secs=[];let c={h:'',items:[]};B.forEach(b=>{if(b.t==='h
    P.push({k:'goals',sec:'3. 사업 목적 및 목표',title:'사업 목적 및 목표',goal:goal.join(' '),gs});return}
   if(/전체일정표/.test(h)){const t=tb(s);if(t)P.push({k:'gantt',title:'전체일정표',mon:t.rows[0].slice(1).map(x=>x.v),rows:t.rows.slice(1).map(r=>({task:r[0].v,m:r.slice(1).map(x=>!!x.fill)}))});return}
   if(/성과측정/.test(h)){const t=tb(s);if(t)P.push({k:'meas',title:'성과측정방법',head:t.rows[0].map(x=>x.v),rows:t.rows.slice(1).map(r=>r.map(x=>x.v))})}});
+ {const ex=B.find(b=>b.t==='expect');if(ex)P.push({k:'expect',title:'프로그램을 통한 기대방향',head:ex.head,points:ex.points,stats:ex.stats})}
  {const o=P.findIndex(x=>x.k==='ov');if(o>1)P.splice(1,0,P.splice(o,1)[0])}
  return P}
 const dkE=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -1859,10 +1881,11 @@ async function deckHTML(B,docTitle,onStep){const plan=dkPlan(B),S=[];
   if(p.k==='real'){sec(p,`<div class="fun">${p.rows.map((r,i)=>`<div class="fu f${i}"><div class="tc">${dkE(String(r[0]).replace(/^[①-⑩]\s*/,''))}</div><div class="fn">${dkE(r[2]||'-')}<small>명</small></div><p>${dkE(dkClean(r[1]||'',46))}</p></div>${i<p.rows.length-1?'<div class="far">›</div>':''}`).join('')}</div>`);return}
   if(p.k==='goals'){const n=p.gs.length;sec(p,`${p.goal?`<div class="gban"><span class="tc">사업목표</span><p>${dkE(dkClean(p.goal,95))}</p></div>`:''}<div class="gg" style="grid-template-columns:repeat(${n>4?3:2},1fr)">${p.gs.map((g,j)=>`<div class="gc"><div class="tc">목표 ${j+1} · ${dkE(g.goal)}</div><div class="gp">${g.progs.map(x=>`<span>${dkE(x)}</span>`).join('')}</div>${g.out?`<div class="go"><b>성과</b>${dkE(dkClean(g.out,40))}</div>`:''}</div>`).join('')}</div>`,{fit:1});return}
   if(p.k==='gantt'){sec(p,`<div class="gt"><div class="gtr gth"><div class="tc">추진 내용</div>${p.mon.map(m=>`<div class="tc">${dkE(m)}</div>`).join('')}</div>${p.rows.map(r=>{let cells='',j=0;while(j<12){if(r.m[j]){let k=j;while(k<12&&r.m[k])k++;cells+=`<div class="bar" style="grid-column:${j+2}/${k+2}"></div>`;j=k}else j++}return `<div class="gtr"><div class="gtk">${dkE(r.task)}</div>${Array.from({length:12},(_,m)=>`<div class="gtc" style="grid-column:${m+2}"></div>`).join('')}${cells}</div>`}).join('')}</div>`,{fit:1});return}
+  if(p.k==='expect'){const st=(p.stats||[]).slice(0,4);sec(p,`${p.head?`<div class="exh">${dkE(p.head)}</div>`:''}${st.length?`<div class="exs" style="grid-template-columns:repeat(${st.length},1fr)">${st.map(x=>`<div class="st"><div class="tc">${dkE(x.name)}</div><div class="sn">${Number(x.pre).toFixed(2)} → ${Number(x.post).toFixed(2)}</div><div class="sd">${x.rate>0?'+':''}${x.rate}% · ${x.better}/${x.n}명 개선${x.p!=null&&x.p<.05?' · 유의함':''}</div></div>`).join('')}</div>`:''}<ul class="pts">${(p.points||[]).map(x=>`<li><span class="kw">${dkE(x.kw)}</span><span class="pt">${md(x.text)}</span></li>`).join('')}</ul>`,{fit:1});return}
   if(p.k==='meas'){sec(p,`<div class="ms" style="grid-template-columns:repeat(${p.rows.length>4?3:2},1fr)">${p.rows.map(r=>`<div class="mc"><div class="tc">${dkE(r[0])}</div><dl><dt>${dkE(p.head[1]||'성과목표')}</dt><dd>${dkE(dkClean(r[1]||'',40))}</dd><dt>${dkE(p.head[2]||'측정방법')}</dt><dd>${dkE(dkClean(r[2]||'',48))}</dd><dt>${dkE(p.head[3]||'관련지표')}</dt><dd>${dkE(dkClean(r[3]||'',40))}</dd></dl></div>`).join('')}</div>`,{fit:1})}});
  const N=S.length,body=S.map((s,i)=>i?s.replace(/<\/section>$/,`<footer><span>${dkE(docTitle)}</span><b>${i+1} / ${N}</b></footer></section>`):s).join('');
  return `<!DOCTYPE html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${dkE(docTitle)} · 발표자료</title><style>${DECK_CSS}</style></head><body><div id="stage">${body}</div><nav id="nav"><button id="pv" aria-label="이전">‹</button><span id="cnt"></span><button id="nx" aria-label="다음">›</button><button id="fs">전체 화면</button><button id="pr">PDF로 저장</button></nav><div id="bar"><i></i></div><script>${DECK_JS}<\/script></body></html>`}
-const DECK_CSS=`*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;background:#0F1B2D;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic','맑은 고딕','Noto Sans KR',sans-serif;color:#1F2937;-webkit-font-smoothing:antialiased}
+const DECK_CSS=`.exh{background:linear-gradient(135deg,#1E3A5F,#2B6CB0);color:#fff;border-radius:18px;padding:18px 26px;font-size:26px;font-weight:800;letter-spacing:-.4px;margin-bottom:18px}.exs{display:grid;gap:14px;margin-bottom:18px}.exs .st{text-align:center}.exs .sn{font-size:34px}.exs .sd{font-size:17px;color:#64748B;padding:0 10px 12px}*{box-sizing:border-box;margin:0;padding:0}html,body{height:100%;background:#0F1B2D;font-family:'Pretendard','Apple SD Gothic Neo','Malgun Gothic','맑은 고딕','Noto Sans KR',sans-serif;color:#1F2937;-webkit-font-smoothing:antialiased}
 #stage{position:fixed;inset:0;display:grid;place-items:center;overflow:hidden}
 .sl{position:absolute;width:1280px;height:720px;background:#fff;border-radius:6px;overflow:hidden;padding:44px 64px 60px;display:none;flex-direction:column;transform-origin:center;box-shadow:0 30px 80px rgba(0,0,0,.35)}
 .sl.on{display:flex}
