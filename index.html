@@ -483,7 +483,7 @@ const setK=(g,k,v)=>{if(k.startsWith('f_'))D[g].f[k.slice(2)]=v;else D[g][k]=v};
 
 /* 저장: 칸·표 하나가 문서 하나. 조원끼리 서로 다른 칸을 동시에 써도 덮어쓰지 않음 */
 const pend=new Map();let ft=0;
-function touch(k){pend.set(cur+'|'+k,true);try{const pc=score(P()).pc;if(D[cur].sum!==pc){D[cur].sum=pc;pend.set(cur+'|sum',true)}}catch(e){}saveLocal();clearTimeout(ft);ft=setTimeout(flush,700);if(live)$('#st').textContent='저장 중…';progress()}
+function touch(k){updDlSoon();pend.set(cur+'|'+k,true);try{const pc=score(P()).pc;if(D[cur].sum!==pc){D[cur].sum=pc;pend.set(cur+'|sum',true)}}catch(e){}saveLocal();clearTimeout(ft);ft=setTimeout(flush,700);if(live)$('#st').textContent='저장 중…';progress()}
 const localAt=new Map();
 async function flush(){if(!db){pend.clear();return}[...pend.keys()].forEach(k=>{if(k.startsWith('solo|'))pend.delete(k)});if(!pend.size)return;const ks=[...pend.keys()];pend.clear();const now=Date.now();
  /* 보내는 값과 시각을 먼저 고정: 저장하는 사이에 들어온 옛 값이 다시 덮어쓰지 못하게 */
@@ -615,13 +615,18 @@ setInterval(batRefresh,60000);
 /* 보내기: 지금 내용을 인쇄 파일(문서 모델)로 만들어 관리자 보관함에 따로 저장 */
 function snapModel(){const keys=proseKeys(P()),sig=JSON.stringify(keys);const pro=proCache&&proCache.g===cur&&proCache.sig===sig?proCache.pro:(Object.keys(keys).length?localPro(keys):null);
  const B=docModel(pro);return JSON.parse(JSON.stringify(B,(k,v)=>k==='png'||k==='rid'||k==='pid'?undefined:v))}
-const sentKey=g=>'swp.sent.'+(g==='solo'?'solo.'+soloName:g);function isSent(g){try{return !!localStorage.getItem(sentKey(g))}catch(e){return false}}
-function updDl(){const b=$('#dl');if(!b)return;const on=!!cur&&!isSent(cur);b.classList.toggle('lockd',on);b.title=on?'먼저 보내기를 누르면 Word · 인쇄를 할 수 있어요':''}
+const sentKey=g=>'swp.sent.'+(g==='solo'?'solo.'+soloName:g);/* 보낸 뒤 고친 내용이 있으면 다시 보내야 Word · 인쇄 · 발표자료가 열림: 보낼 때의 내용 지문을 기억해 지금 내용과 비교 */
+function contentSig(g){const p=D[g];if(!p)return '';const st=(v,top)=>{if(Array.isArray(v))return '['+v.map(x=>st(x)).join(',')+']';if(v&&typeof v==='object')return '{'+Object.keys(v).filter(k=>!(top&&k==='sum')&&v[k]!==undefined&&v[k]!==null&&v[k]!=='').sort().map(k=>JSON.stringify(k)+':'+st(v[k])).join(',')+'}';return JSON.stringify(v===undefined?null:v)};try{return String(hs(st(p,1)))}catch(e){return ''}}
+function markSent(g){try{localStorage.setItem(sentKey(g),JSON.stringify({at:Date.now(),sig:contentSig(g)}))}catch(e){}}
+function sentState(g){let r=null;try{r=JSON.parse(localStorage.getItem(sentKey(g))||'null')}catch(e){r=localStorage.getItem(sentKey(g))?{}:null}if(!r)return 'none';return r.sig&&r.sig===contentSig(g)?'ok':'changed'}
+function isSent(g){return sentState(g)==='ok'}
+function updDl(){const b=$('#dl'),b2=$('#dlS');if(!b)return;const st=cur?sentState(cur):'ok',on=st!=='ok',t=on?(st==='changed'?'보낸 뒤 고친 내용이 있어요. 다시 보내기를 누르면 Word · 인쇄와 발표자료를 볼 수 있어요':'먼저 보내기를 누르면 Word · 인쇄와 발표자료를 볼 수 있어요'):'';[b,b2].forEach(x=>{if(x){x.classList.toggle('lockd',on);x.title=t}})}
+let updT=0;const updDlSoon=()=>{clearTimeout(updT);updT=setTimeout(updDl,600)};
 async function sendAdmin(quiet){if(!cur)return false;const g=cur;if(!isSb()){toast('관리자 보내기는 Vercel 앱(인터넷 연결)에서만 돼요');return false}
  try{await flush()}catch(e){}
  const B=snapModel(),f=P().f,title=(f.name||'제목 없는 프로포절'),fn=docFn('x').slice(0,-2);
- if(g==='solo'){const nm=String(f.members||soloName).trim();try{await sbRpc('submit_solo',{p_name:nm,p_title:nm+' · '+title,p_model:{B,title,fn,team:'',members:nm,solo:1}});try{localStorage.setItem(sentKey(g),String(Date.now()))}catch(e){}updDl();if(!quiet)toast('교수님(관리자)에게 보냈어요. 이제 Word · 인쇄를 할 수 있어요');return true}catch(e){toast(/submit_solo|404|Could not find/i.test(e.message||'')?'개별모드 보내기가 아직 준비되지 않았어요 (Supabase SQL 실행 필요)':'보내지 못했어요. 잠시 후 다시 눌러 주세요.');return false}}
- try{await sbRpc('submit_group',{p_gid:g,p_pw:sbPw(g),p_title:title,p_model:{B,title,fn,team:f.team||'',members:f.members||''}});batRefresh();try{localStorage.setItem(sentKey(g),String(Date.now()))}catch(e){}updDl();if(!quiet)toast(`${GN(g)} 프로포절을 관리자에게 보냈어요. 이제 Word · 인쇄를 할 수 있어요`);return true}
+ if(g==='solo'){const nm=String(f.members||soloName).trim();try{await sbRpc('submit_solo',{p_name:nm,p_title:nm+' · '+title,p_model:{B,title,fn,team:'',members:nm,solo:1}});try{markSent(g)}catch(e){}updDl();if(!quiet)toast('교수님(관리자)에게 보냈어요. 이제 Word · 인쇄를 할 수 있어요');return true}catch(e){toast(/submit_solo|404|Could not find/i.test(e.message||'')?'개별모드 보내기가 아직 준비되지 않았어요 (Supabase SQL 실행 필요)':'보내지 못했어요. 잠시 후 다시 눌러 주세요.');return false}}
+ try{await sbRpc('submit_group',{p_gid:g,p_pw:sbPw(g),p_title:title,p_model:{B,title,fn,team:f.team||'',members:f.members||''}});batRefresh();try{markSent(g)}catch(e){}updDl();if(!quiet)toast(`${GN(g)} 프로포절을 관리자에게 보냈어요. 이제 Word · 인쇄를 할 수 있어요`);return true}
  catch(e){toast(/submit_group|404|Could not find/i.test(e.message||'')?'관리자 보관함이 아직 준비되지 않았어요 (Supabase SQL 실행 필요)':'보내지 못했어요. 잠시 후 다시 눌러 주세요.');return false}}
 $('#send').onclick=()=>{if(!cur)return;if(cur==='solo'){modal('교수님께 보내기',`${esc(P().f.members||soloName)} 님이 지금까지 쓴 내용을 인쇄 파일로 만들어 교수님(관리자)에게 보내요. 다른 학생은 볼 수 없어요. 여러 번 보내면 모두 보관돼요.`,[['취소',close],['보내기',()=>{close();sendAdmin()},1]]);return}modal('관리자에게 보내기',`${GN(cur)}의 지금 내용을 인쇄 파일로 만들어 관리자에게 보내요. 보낸 파일은 나중에 우리 조 내용을 지워도 관리자 화면에 남아요. 여러 번 보내면 모두 보관돼요.`,[['취소',close],['보내기',()=>{close();sendAdmin()},1]])};
 /* 관리자 화면 */
@@ -2058,7 +2063,7 @@ function openPV(pro,opt={}){const B=opt.B||docModel(pro),TT=opt.title||docTitle(
  $('#pvX').onclick=()=>{w.remove();document.body.classList.remove('pv-on');window.onresize=null}}
 $('#dlS').onclick=()=>{if(!cur)return;window.__pvAuto=1;$('#dl').click()};
 $('#dl').onclick=async()=>{if(!cur)return;const g=cur;
- if(!isSent(g)){modal('먼저 보내기를 눌러 주세요',`Word · 인쇄는 ${GN(g)}의 프로포절을 관리자에게 보낸 뒤에 할 수 있어요. 지금 보낼까요?`,[['취소',close],['보내고 Word · 인쇄',async()=>{close();const ok=await sendAdmin();if(ok)$('#dl').click()},1]]);return}
+ if(!isSent(g)){const ch=sentState(g)==='changed';modal(ch?'고친 내용을 먼저 보내 주세요':'먼저 보내기를 눌러 주세요',ch?`보낸 뒤에 고친 내용이 있어요. 지금 내용을 다시 보내야 Word · 인쇄와 발표자료에서 볼 수 있어요. 지금 보낼까요?`:`Word · 인쇄와 발표자료는 ${GN(g)}의 프로포절을 ${g==='solo'?'교수님께':'관리자에게'} 보낸 뒤에 볼 수 있어요. 지금 보낼까요?`,[['취소',()=>{window.__pvAuto=0;close()}],['보내고 보기',async()=>{close();const ok=await sendAdmin(true);if(ok){toast('보냈어요');$('#dl').click()}},1]]);return}
  const keys=proseKeys(P()),sig=JSON.stringify(keys);if(proCache&&proCache.g===g&&proCache.sig===sig){openPV(proCache.pro);return}
  if(!Object.keys(keys).length){openPV(null);return}
  if(!sample){openPV(localPro(keys));return}
