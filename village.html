@@ -764,7 +764,7 @@ function bookData(){
  ];
 }
 let WW=3600,WH=3400;
-const ROWS=[[0,1,2],[5,4,3],[6,7,8],[10,9]];
+const ROWS=[[0,1,2],[5,4,3],[6,7,8],[9]];
 function buildBook(){
  const D=bookData();wld.innerHTML='<svg class="road" id="road"></svg>'+D.map((d,i)=>`<div class="pn" data-i="${i}" style="width:${d.w}px;transform:rotate(${(i%2?.6:-.6)}deg)"><span class="no">${i+1}</span><h3>${d.t}</h3><span class="ap">${d.ap}</span>${d.html}</div>`).join('');
  PN=[...wld.querySelectorAll('.pn')];
