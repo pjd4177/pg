@@ -873,7 +873,7 @@ function frAuto(){const p=P(),f=p.f||{},ps=dpProgs(),I=ps.map(n=>dpInfo(n,'14'))
   resP:stf.length?`${stf.map(r=>dpN(r.name)).join(', ')}이(가) 투입되어 역할을 나누어 사업을 운영하였다.`:(Object.keys(byS).length?`${Object.keys(byS).join(', ')}이(가) 세부사업을 나누어 맡아 운영하였다.`:''),
   resF:places.length?`${places.join(', ')}에서 진행하였고, 사업 진행에 필요한 기자재와 물품을 준비하여 활용하였다.`:'',
   resX:res.length?res.map(r=>`- ${dpN(r.name)}: ${dpN(r.plan)}`).join('\n'):'',
-  qty:T.pp!==''&&T.ap!==''?`계획 연인원 ${won(T.pp)}명 대비 실적 ${won(T.ap)}명(${evPct(T.ap,T.pp)})${T.pc!==''&&T.ac!==''?`, 계획 ${won(T.pc)}회 대비 ${won(T.ac)}회(${evPct(T.ac,T.pc)})`:''}${T.pm!==''&&T.am!==''?`, 세출 ${evPct(T.am,T.pm)} 집행`:''}으로 나타났다. (15번 평가보고서 참고)`:'',
+  qty:'',
   sat:'',
   perf:I.map((x,i)=>{const r=dpRep(x.n),m=x.meas;return `(${i+1}) ${x.n}: ${dpN(r.perf)||(m.length?m.map(y=>`${dpN(y.outcome)} - ${dpN(y.method)}로 측정, 지표 ${dpN(y.indicator)}`).join(' / '):'성과평가 내용을 써 주세요.')}`}).join('\n'),
   sum:f.name?`「${f.name}」은(는) ${ps.length}개 세부사업(${ps.join(', ')})으로 운영되었다.${T.pp!==''&&T.ap!==''?` 계획 대비 연인원 ${evPct(T.ap,T.pp)}의 실적을 보였다.`:''} 운영 과정에서 드러난 어려움을 보완하여 다음 해에는 참여자 욕구를 반영한 프로그램 구성과 지역 자원 연계를 강화할 필요가 있다.`:''}}
