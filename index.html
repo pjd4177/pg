@@ -270,7 +270,7 @@ table{border-collapse:collapse;width:100%}
 .mc span{pointer-events:none;position:absolute;inset:8px 2px;border-radius:8px;background:var(--paper);border:1px solid var(--ln)}
 .g td.mid .mc span{left:-3px;right:-3px;border-radius:0}.g td.st .mc span{right:-3px;border-radius:9px 0 0 9px}.g td.en .mc span{left:-3px;border-radius:0 9px 9px 0}
 .g td.mid,.g td.st,.g td.en{position:relative;z-index:0}
-.gtool{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.dpsel{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}.dpsel label{font-weight:700}.dpsel select{min-width:260px;font-size:16px;padding:8px 12px}.dpcnt{color:var(--mut);font-size:13px}.dpt{min-width:760px;table-layout:fixed;width:100%}.dpt th{white-space:normal}.dpt .dpl{background:var(--paper)}.dpt .dpl small{display:block;font-weight:400;font-size:11px;color:var(--mut);margin-top:2px}.dpt .dph th{font-size:13px}.dpt td{font-size:14px;line-height:1.55}.dpt td.dpc{text-align:center}.dpt td.dpr{text-align:right;white-space:nowrap}.dpt td.dpn{font-weight:700;font-size:16px}.dpt td.dpsub{color:var(--mut);font-size:13px}.dpt input,.dpt textarea{width:100%}.dpt textarea{min-height:58px}.dpno{color:var(--mut);font-size:13px}.dpbt{margin-top:14px}.dpt input.dpn{font-weight:700;font-size:16px;text-align:center}.dpoc{display:flex;gap:4px;align-items:center}.dpoc>textarea,.dpoc>input{flex:1}.dpoc>span{flex:1}.dpt .dpx{width:30px;height:30px;font-size:18px;flex:none}.dpt tr.dpadd td{padding:4px 8px}.dpt tr.dpadd .add{margin:0;min-height:34px}.gtool label{font-weight:700;font-size:15px}.gtool select{width:auto;min-width:96px}.gtool .mini{margin-top:0;min-height:44px}
+.gtool{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.dpsel{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}.dpsel label{font-weight:700}.dpsel select{min-width:260px;font-size:16px;padding:8px 12px}.dpcnt{color:var(--mut);font-size:13px}.dpt{min-width:760px;table-layout:fixed;width:100%}.dpt th{white-space:normal}.dpt .dpl{background:var(--paper)}.dpt .dpl small{display:block;font-weight:400;font-size:11px;color:var(--mut);margin-top:2px}.dpt .dph th{font-size:13px}.dpt td{font-size:14px;line-height:1.55}.dpt td.dpc{text-align:center}.dpt td.dpr{text-align:right;white-space:nowrap}.dpt td.dpn{font-weight:700;font-size:16px}.dpt td.dpsub{color:var(--mut);font-size:13px}.dpt input,.dpt textarea{width:100%}.dpt textarea{min-height:58px}.dpno{color:var(--mut);font-size:13px}.dpbt{margin-top:14px}.evt{min-width:1180px;table-layout:fixed}.evt th{font-size:12.5px}.evt col.evc{width:80px}.evt input{width:100%;min-width:0;text-align:right;padding:6px 3px;font-size:13.5px}.evt textarea{min-height:58px}textarea.frbig{min-height:140px}.dpt input.dpn{font-weight:700;font-size:16px;text-align:center}.dpoc{display:flex;gap:4px;align-items:center}.dpoc>textarea,.dpoc>input{flex:1}.dpoc>span{flex:1}.dpt .dpx{width:30px;height:30px;font-size:18px;flex:none}.dpt tr.dpadd td{padding:4px 8px}.dpt tr.dpadd .add{margin:0;min-height:34px}.gtool label{font-weight:700;font-size:15px}.gtool select{width:auto;min-width:96px}.gtool .mini{margin-top:0;min-height:44px}
 .mc input:checked+span{background:var(--acc);border-color:var(--acc)}
 .mc input:focus-visible+span{outline:3px solid var(--ink)}
 .lm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
@@ -430,7 +430,9 @@ const SECS=[
  {id:'qual',n:11,t:'질적 조사',FG:1},
  {id:'prepost',n:12,t:'사전·사후 검사',PP:1},
  {id:'dplan',n:13,t:'세부사업 실행계획서',DP:'13'},
- {id:'drep',n:14,t:'세부결과보고서',DP:'14'}
+ {id:'drep',n:14,t:'세부결과보고서',DP:'14'},
+ {id:'evrep',n:15,t:'평가보고서',EV:1},
+ {id:'fnrep',n:16,t:'결과보고서',FR:1}
 ];
 SECS.forEach((s,i)=>s.n=i+1);
 const NEED=[
@@ -542,13 +544,13 @@ function ideasHTML(){const d=P().ideas||[];return `<div class="ideas"><div class
 function refreshIdeas(){const b=$('#ideaBox');if(b)b.innerHTML=ideasHTML()}
 function refreshNames(){const b=$('#nmBox');if(b)b.innerHTML=namesHTML()}
 let secOn='name';
-function showSec(id){if(!SECS.some(s=>s.id===id))id='name';secOn=id;try{sessionStorage.setItem('swp.sec.'+cur,id)}catch(e){}document.querySelectorAll('#form .sec').forEach(x=>x.classList.toggle('on',x.id===id));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===id));if(id==='logic'&&$('#lmTop'))$('#lmTop').innerHTML=lmTopHTML();if(id==='prepost'&&cur){ppInit();ppRefresh()}if(id==='dplan'&&cur)dpRefresh('13');if(id==='drep'&&cur)dpRefresh('14');if(id==='qual'&&cur){const p=P();if((!p.fgi||(p.fgi.ver!==2&&!fgAll().flat().length))&&svReady(p))genFgi(1);else fgRefresh()}if(id==='survey'&&cur){const p=P();if((!p.svy||(p.svy.for!==svSig(p)&&!svHasData(p.svy)))&&[p.f.p_target,p.f.p_problem,p.f.p_change].every(filled))genSurvey(1);else svRefresh()}scrollTo(0,0)}
+function showSec(id){if(!SECS.some(s=>s.id===id))id='name';secOn=id;try{sessionStorage.setItem('swp.sec.'+cur,id)}catch(e){}document.querySelectorAll('#form .sec').forEach(x=>x.classList.toggle('on',x.id===id));document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===id));if(id==='logic'&&$('#lmTop'))$('#lmTop').innerHTML=lmTopHTML();if(id==='prepost'&&cur){ppInit();ppRefresh()}if(id==='dplan'&&cur)dpRefresh('13');if(id==='drep'&&cur)dpRefresh('14');if(id==='evrep'&&cur){const x=$('#evBox');if(x)x.innerHTML=evHTML()}if(id==='fnrep'&&cur){const x=$('#frBox');if(x)x.innerHTML=frHTML()}if(id==='qual'&&cur){const p=P();if((!p.fgi||(p.fgi.ver!==2&&!fgAll().flat().length))&&svReady(p))genFgi(1);else fgRefresh()}if(id==='survey'&&cur){const p=P();if((!p.svy||(p.svy.for!==svSig(p)&&!svHasData(p.svy)))&&[p.f.p_target,p.f.p_problem,p.f.p_change].every(filled))genSurvey(1);else svRefresh()}scrollTo(0,0)}
 function render(){
- $('#form').innerHTML=SECS.map(s=>`<section class="sec${s.id===secOn?' on':''}" id="${s.id}"><div class="sh"><span class="no">${s.n}</span><h2>${s.t}</h2><button class="mini secclr" data-secclr="${s.id}">${s.n}번 지우기</button></div>${s.NEED?needHTML():s.NM?`<div class="team">${(SL(cur)?[['members','이름','text','본인 이름이에요. 교수님께 보낼 때 이 이름으로 가요.']]:s.F.slice(0,2)).map(fieldHTML).join('')}</div><div class="plan"><p class="plh">먼저 우리 조의 사업을 세 줄로 구상해요</p>${s.F.slice(2,5).map(fieldHTML).join('')}</div><div id="nmBox">${namesHTML()}</div>${fieldHTML(s.F[5])}<button class="adminrun" data-adminrun>관리자 실행</button>`:s.id==='target'?`<div class="g2">${s.F.slice(0,2).map(fieldHTML).join('')}</div>${fieldHTML(s.F[2])}`:(s.F||[]).map(fieldHTML).join('')}${s.R?realHTML():''}${(s.L||[]).map(listHTML).join('')}${s.G?ganttHTML():''}${s.SV?'<div id="svBox">'+svyHTML()+'</div>':''}${s.FG?'<div id="fgBox">'+fgiHTML()+'</div>':''}${s.DP?'<div id="dpBox'+s.DP+'">'+(cur?dpHTML(s.DP):'')+'</div>':''}${s.PP?'<div id="ppBox">'+(cur?(ppInit(),ppHTML()):'')+'</div>':''}${(s.L2||[]).map(listHTML).join('')}${s.M?'<div id="money"></div>':''}${s.id==='future'?'<div id="refBox" class="refbox">'+refHTML()+'</div>':''}${s.id==='bplan'?'<div class="lh"><h3>목별 소계</h3></div><div class="scroll" id="sumt"></div>':''}${s.LM?`${tipH('작성한 내용으로 자동 정리돼요. 화살표 흐름이 끊긴 곳이 보완할 곳이에요.')}<div class="lm" id="lm"></div>`:''}</section>`).join('');
+ $('#form').innerHTML=SECS.map(s=>`<section class="sec${s.id===secOn?' on':''}" id="${s.id}"><div class="sh"><span class="no">${s.n}</span><h2>${s.t}</h2><button class="mini secclr" data-secclr="${s.id}">${s.n}번 지우기</button></div>${s.NEED?needHTML():s.NM?`<div class="team">${(SL(cur)?[['members','이름','text','본인 이름이에요. 교수님께 보낼 때 이 이름으로 가요.']]:s.F.slice(0,2)).map(fieldHTML).join('')}</div><div class="plan"><p class="plh">먼저 우리 조의 사업을 세 줄로 구상해요</p>${s.F.slice(2,5).map(fieldHTML).join('')}</div><div id="nmBox">${namesHTML()}</div>${fieldHTML(s.F[5])}<button class="adminrun" data-adminrun>관리자 실행</button>`:s.id==='target'?`<div class="g2">${s.F.slice(0,2).map(fieldHTML).join('')}</div>${fieldHTML(s.F[2])}`:(s.F||[]).map(fieldHTML).join('')}${s.R?realHTML():''}${(s.L||[]).map(listHTML).join('')}${s.G?ganttHTML():''}${s.SV?'<div id="svBox">'+svyHTML()+'</div>':''}${s.FG?'<div id="fgBox">'+fgiHTML()+'</div>':''}${s.DP?'<div id="dpBox'+s.DP+'">'+(cur?dpHTML(s.DP):'')+'</div>':''}${s.EV?'<div id="evBox">'+(cur?evHTML():'')+'</div>':''}${s.FR?'<div id="frBox">'+(cur?frHTML():'')+'</div>':''}${s.PP?'<div id="ppBox">'+(cur?(ppInit(),ppHTML()):'')+'</div>':''}${(s.L2||[]).map(listHTML).join('')}${s.M?'<div id="money"></div>':''}${s.id==='future'?'<div id="refBox" class="refbox">'+refHTML()+'</div>':''}${s.id==='bplan'?'<div class="lh"><h3>목별 소계</h3></div><div class="scroll" id="sumt"></div>':''}${s.LM?`${tipH('작성한 내용으로 자동 정리돼요. 화살표 흐름이 끊긴 곳이 보완할 곳이에요.')}<div class="lm" id="lm"></div>`:''}</section>`).join('');
  progress()}
 function rr(){const y=scrollY;render();scrollTo(0,y)}
 
-function score(p){let F=0,N=0;const per=SECS.map(s=>{if(s.LM||s.DP)return null;let n=0,f=0;const c=v=>{n++;if(v)f++};
+function score(p){let F=0,N=0;const per=SECS.map(s=>{if(s.LM||s.DP||s.EV||s.FR)return null;let n=0,f=0;const c=v=>{n++;if(v)f++};
  (s.F||[]).forEach(([k,,ty])=>{if(ty!=='aiarea')c(filled(p.f[k]))});if(s.R)c(p.real.some(r=>filled(r.count)));[...(s.L||[]),...(s.L2||[])].forEach(L=>c(filled(p[L])));if(s.G)c(p.sch.some(r=>r.m.some(Boolean)));if(s.M)c(filled(p.bud));if(s.SV)c(!!(p.svy&&p.svy.qs&&p.svy.qs.length));if(s.FG)c(!!(p.fgi&&p.fgi.qs&&p.fgi.qs.length));if(s.PP)c(!!(p.pp&&p.pp.ids.some(id=>{const r=p['ppr_'+id];return r&&Object.values(r.pre||{}).some(x=>x!==''&&x!=null)})));F+=f;N+=n;return f===n?'f':f?'h':''});
  return{pc:Math.round(F/N*100),per}}
 function progress(){if(!cur)return;const{pc,per}=score(P());
@@ -815,6 +817,94 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(b.dataset.dppv!=null){openPV(null,{B,title:TT,fn:dpFn(k,all),noDeck:1,portrait:1});return}
   try{await dpSave({filename:dpFn(k,all)+'.docx',data:zipStore(docxFiles(B,TT,1))});toast('Word 파일을 저장했어요')}catch(x){const c=x?.code;if(c==='declined'||x?.name==='AbortError')return;toast(c==='host_unavailable'?'이 앱에서는 파일을 저장할 수 없어요. 브라우저나 컴퓨터에서 열어 저장해 주세요.':'파일을 저장하지 못했어요.')}})});
 
+/* ---------- 15번 평가보고서 (전체 사업) · 16번 결과보고서 (전체 사업) ---------- */
+const evWhen=n=>{const p=P(),nn=dpN(n),r=(p.prog||[]).find(r=>dpN(r.program)===nn)||(p.prog||[]).find(r=>nn&&dpN(r.program).includes(nn))||{};return dpN(r.when)};
+function evNums(t){const s=String(t||'').replace(/,/g,'');let p='',c='';const a=s.match(/연인원\s*(\d+)\s*명/)||s.match(/(\d+)\s*명/);if(a)p=+a[1];const h=s.match(/(\d+)\s*회/),g=s.match(/(\d+)\s*기/);if(h)c=+h[1]*(g?+g[1]:1);else{const k=s.match(/(\d+)\s*(건|개|부)/);if(k)c=+k[1]}return {p,c}}
+const evO=()=>{const p=P();return p.ev15&&typeof p.ev15==='object'?p.ev15:{}};
+const evNum=v=>v===''||v==null||isNaN(Number(v))?'':Number(v);
+function evAuto(n){const I=dpInfo(n,'14'),A=dpAuto(n),R=dpRep(n);let x=evNums(A.output);if(x.p===''&&x.c==='')x=evNums(A.result);if(x.p==='')x.p=evNums(A.result).p;if(x.c==='')x.c=evNums(A.result).c;
+ const pm=Math.round(dpInfo(n,'13').bud.reduce((a,r)=>a+(Number(r.req)||0),0)/1000);const S=dpSettle(I,R),rp=Number(R.plan),rj=Number(R.join),rate=rp>0&&R.join!==''&&R.join!=null&&!isNaN(rj)?rj/rp:0.92;
+ const ap=x.p===''?'':Math.round(x.p*rate),ac=x.c,am=S.ts!==''?Math.round(S.ts/1000):(pm?Math.round(pm*0.96):'');
+ return {pp:x.p,pc:x.c,pm:pm||'',ap,ac,am}}
+const evPct=(a,b)=>{a=evNum(a);b=evNum(b);return a!==''&&b!==''&&b>0?Math.round(a/b*1000)/10+'%':''};
+function evRow(n){const A=evAuto(n),o=(evO().r||{})[n]||{},R=dpRep(n),r={};['pp','pc','pm','ap','ac','am'].forEach(k=>r[k]=k in o?o[k]:A[k]);
+ r.txt='txt' in o?o.txt:(r.pp!==''&&r.ap!==''?`연인원 ${won(r.ap)}명 참여 (계획 대비 ${evPct(r.ap,r.pp)})`:'')+(r.pm!==''&&r.am!==''?`${r.pp!==''&&r.ap!==''?', ':''}예산 ${evPct(r.am,r.pm)} 집행`:'');
+ r.proc='proc' in o?o.proc:(R.proc||'');r.perf='perf' in o?o.perf:(R.perf||'');r.next='next' in o?o.next:'';return r}
+function evTot(rows){const t={};['pp','pc','pm','ap','ac','am'].forEach(k=>{const v=rows.map(r=>evNum(r[k])).filter(x=>x!=='');t[k]=v.length?v.reduce((a,b)=>a+b,0):''});return t}
+function evSet(fn){const p=P(),o=p.ev15&&typeof p.ev15==='object'?JSON.parse(JSON.stringify(p.ev15)):{};fn(o);p.ev15=o;touch('ev15')}
+function evHTML(){const ps=dpProgs(),f=P().f,o=evO();if(!ps.length)return `${tipH('4. 사업 목적 및 목표의 표에 사업명을 쓰면 평가보고서를 만들 수 있어요.')}<div class="empty">4번 사업 목적 및 목표에 사업명을 먼저 써 주세요.</div>`;
+ const rows=ps.map(evRow),T=evTot(rows),N=(i,k,v,lab)=>`<input type="number" inputmode="numeric" min="0" data-p="EV:${dpE(ps[i])}:${k}" aria-label="${lab}" value="${esc(v??'')}">`,TX=(i,k,v,lab)=>`<textarea data-p="EV:${dpE(ps[i])}:${k}" aria-label="${lab}" placeholder="${lab}">${esc(v??'')}</textarea>`;
+ const tr=(r,i)=>`<tr><td class="dpc"><b>${esc(ps[i])}</b></td><td>${N(i,'pp',r.pp,'계획 연인원')}</td><td>${N(i,'pc',r.pc,'계획 건(회)')}</td><td>${N(i,'pm',r.pm,'계획 세출(천원)')}</td><td>${N(i,'ap',r.ap,'실적 연인원')}</td><td>${N(i,'ac',r.ac,'실적 건(회)')}</td><td>${N(i,'am',r.am,'실적 세출(천원)')}</td><td class="dpc" id="evq${i}a">${evPct(r.ap,r.pp)}</td><td class="dpc" id="evq${i}b">${evPct(r.ac,r.pc)}</td><td class="dpc" id="evq${i}c">${evPct(r.am,r.pm)}</td><td>${TX(i,'txt',r.txt,'내용')}</td></tr>`;
+ const tot=`<tr class="dptot"><td class="dpc"><b>총계</b></td>${['pp','pc','pm','ap','ac','am'].map(k=>`<td class="dpr"><b id="evt${k}">${T[k]===''?'':won(T[k])}</b></td>`).join('')}<td class="dpc"><b id="evtqa">${evPct(T.ap,T.pp)}</b></td><td class="dpc"><b id="evtqb">${evPct(T.ac,T.pc)}</b></td><td class="dpc"><b id="evtqc">${evPct(T.am,T.pm)}</b></td><td></td></tr>`;
+ return `${tipH('전체 사업에 대한 평가보고서예요. 계획은 4번 산출목표(연인원·회기)와 13번 예산에서, 실적은 14번 결과보고(참여인원·결산)에서 가져와요. 14번을 아직 안 썼으면 예시 실적이 들어가니 실제 실적으로 고쳐 써요. 세출은 천원 단위, 대비(%)와 총계는 자동으로 계산돼요.')}
+<div class="dpsel"><label for="evdate">날짜</label><input id="evdate" type="date" class="in" data-p="EV:_:date" value="${esc(o.date||'')}" style="max-width:220px"><span class="dpcnt">전체 사업명: <b>${esc(f.name||'(1번 사업명을 써 주세요)')}</b> · 세부사업 ${ps.length}개</span></div>
+<div class="lh"><h3>1. 양적 및 예산평가</h3></div><div class="scroll"><table class="ft dpt evt"><colgroup><col style="width:130px"><col class="evc"><col class="evc"><col class="evc"><col class="evc"><col class="evc"><col class="evc"><col class="evc"><col class="evc"><col class="evc"><col></colgroup><thead><tr><th rowspan="2">사업명</th><th colspan="3">연간 목표 계획</th><th colspan="3">실적 인원(명, 건)</th><th colspan="3">대 비(%)</th><th rowspan="2">내용</th></tr><tr><th>연인원<br>(명)</th><th>건<br>(회)</th><th>세출<br>(천원)</th><th>연인원<br>(명)</th><th>건<br>(회)</th><th>세출<br>(천원)</th><th>연인원<br>대비</th><th>건<br>대비</th><th>세출<br>대비</th></tr></thead><tbody>${tot}${rows.map(tr).join('')}</tbody></table></div>
+<div class="lh" style="margin-top:18px"><h3>2. 과정 및 성과평가</h3></div><div class="scroll"><table class="ft dpt"><thead><tr><th style="width:16%">사업명</th><th>과정평가</th><th>성과평가</th><th>향후 사업운영 방향</th></tr></thead><tbody>${rows.map((r,i)=>`<tr><td class="dpc"><b>${esc(ps[i])}</b></td><td>${TX(i,'proc',r.proc,'과정평가 (14번에서 가져와요)')}</td><td>${TX(i,'perf',r.perf,'성과평가 (14번에서 가져와요)')}</td><td>${TX(i,'next',r.next,'향후 사업운영 방향')}</td></tr>`).join('')}</tbody></table></div>
+<div class="gtool dpbt"><button class="tb pri" data-evword>평가보고서 Word로 저장</button><button class="tb" data-evpv>미리보기 · 인쇄</button><button class="mini" data-evreset>자동 내용으로 되돌리기</button></div>`}
+function evFoot(){const ps=dpProgs(),rows=ps.map(evRow),T=evTot(rows),O=evO().r||{};rows.forEach((r,i)=>{if(!('txt' in (O[ps[i]]||{}))){const t=document.querySelector(`[data-p="EV:${dpE(ps[i])}:txt"]`);if(t&&document.activeElement!==t)t.value=r.txt}[['a','ap','pp'],['b','ac','pc'],['c','am','pm']].forEach(([s,x,y])=>{const e=$(`#evq${i}${s}`);if(e)e.textContent=evPct(r[x],r[y])})});['pp','pc','pm','ap','ac','am'].forEach(k=>{const e=$('#evt'+k);if(e)e.textContent=T[k]===''?'':won(T[k])});[['a','ap','pp'],['b','ac','pc'],['c','am','pm']].forEach(([s,x,y])=>{const e=$('#evtq'+s);if(e)e.textContent=evPct(T[x],T[y])})}
+function evDoc(){const ps=dpProgs(),f=P().f,o=evO(),rows=ps.map(evRow),T=evTot(rows),H=(v,x={})=>({v:String(v??''),b:1,fill:DK.sky,color:DK.navy,al:'c',sz:9,...x}),C=(v,x={})=>({v:String(v??''),sz:9,...x}),Nn=v=>v===''||v==null?'':won(v);
+ const dt=o.date?o.date.replace(/^(\d{4})-(\d{2})-(\d{2})$/,(m,y,a,b)=>`${y}. ${+a}. ${+b}.`):'';
+ const t1={t:'table',w:[9,13,6,5,6,6,5,6,6,5,6,27],cl:276,rows:[[H('사업명',{span:2,vm:'r'}),H('연간 목표 계획',{span:3}),H('실적 인원(명, 건)',{span:3}),H('대 비(%)',{span:3}),H('내용')],[H('',{span:2,vm:'c'}),H('연인원\n(명)'),H('건\n(회)'),H('세출\n(천원)'),H('연인원\n(명)'),H('건\n(회)'),H('세출\n(천원)'),H('연인원\n대비'),H('건\n대비'),H('세출\n대비'),H('')]]};
+ t1.rows.push([C(f.name||'',{vm:'r',al:'c',b:1}),C('총계',{al:'c',b:1,fill:'EEEEEE'}),...['pp','pc','pm','ap','ac','am'].map(k=>C(Nn(T[k]),{al:'c',b:1,fill:'EEEEEE'})),C(evPct(T.ap,T.pp),{al:'c',b:1,fill:'EEEEEE'}),C(evPct(T.ac,T.pc),{al:'c',b:1,fill:'EEEEEE'}),C(evPct(T.am,T.pm),{al:'c',b:1,fill:'EEEEEE'}),C('',{fill:'EEEEEE'})]);
+ rows.forEach((r,i)=>t1.rows.push([{v:'',vm:'c'},C(ps[i],{al:'c'}),...['pp','pc','pm','ap','ac','am'].map(k=>C(Nn(r[k]),{al:'c'})),C(evPct(r.ap,r.pp),{al:'c'}),C(evPct(r.ac,r.pc),{al:'c'}),C(evPct(r.am,r.pm),{al:'c'}),C(r.txt)]));
+ const t2={t:'table',w:[16,28,28,28],cl:300,rows:[[H('사업명'),H('과정평가'),H('성과평가'),H('향후 사업운영 방향')]]};rows.forEach((r,i)=>t2.rows.push([C(ps[i],{al:'c',b:1}),C(r.proc||'\n'),C(r.perf),C(r.next)]));
+ return [{t:'ttl',v:'평가보고서'},{t:'note',v:'날짜 : '+dt,al:'r'},{t:'h2',v:'1. 양적 및 예산평가'},t1,{t:'h2',v:'2. 과정 및 성과평가'},t2]}
+/* 16번 결과보고서: 전체 사업 */
+const frO=()=>{const p=P();return p.fr16&&typeof p.fr16==='object'?p.fr16:{}};
+function frSet(fn){const p=P(),o=p.fr16&&typeof p.fr16==='object'?JSON.parse(JSON.stringify(p.fr16)):{};fn(o);p.fr16=o;touch('fr16')}
+const FRK=[['name','사업명'],['purpose','1) 목적'],['goals','2) 세부목표'],['when','3) 일시'],['place','4) 장소'],['target','5) 대상'],['sched','1) 일정'],['staff','2) 인력 및 역할'],['settle','결산 설명'],['proc','1) 과정평가'],['resP','(1) 인력투입'],['resF','(2) 시설과 기자재 투입'],['resX','(3) 외부자원활동'],['qty','3) 양적평가'],['sat','4) 만족도평가'],['perf','5) 성과평가'],['sum','5. 총평 및 제언']];
+function frAuto(){const p=P(),f=p.f||{},ps=dpProgs(),I=ps.map(n=>dpInfo(n,'14')),ev=ps.map(evRow),T=evTot(ev);
+ const ms=ps.flatMap(n=>{const w=evWhen(n);return /월/.test(w)?[...w.matchAll(/\d{1,2}/g)].map(x=>+x[0]).filter(x=>x>=1&&x<=12):[]}),mm=ms.length?[Math.min(...ms),Math.max(...ms)]:null;
+ const places=[...new Set(I.flatMap(x=>x.rows.map(r=>dpN(r.l))).filter(Boolean))];
+ const stf=(p.staff||[]).filter(r=>dpN(r.name));const byS={};I.forEach(x=>{const s=dpN(x.staff);if(s)(byS[s]=byS[s]||[]).push(x.n)});
+ const S=I.map(x=>dpSettle(x,dpRep(x.n))),tb=S.reduce((a,x)=>a+x.tb,0),tsA=S.filter(x=>x.ts!=='');const ts=tsA.reduce((a,x)=>a+x.ts,0);
+ const res=(p.res||[]).filter(r=>dpN(r.name));
+ return {name:f.name||'',purpose:f.goalmain||'',
+  goals:(p.goals||[]).filter(g=>dpN(g.purpose)).map((g,i)=>`(${i+1}) ${dpN(g.purpose)}${dpN(g.outcome)?` - ${dpN(g.outcome)}`:''}`).join('\n'),
+  when:mm?`${mm[0]}월 ~ ${mm[1]}월 (세부사업별 일정은 2. 내용 참고)`:'',place:places.join(', '),
+  target:[dpN(f.area),dpN(f.target)].filter(Boolean).join(' '),
+  sched:I.map(x=>`- ${x.n} (${evWhen(x.n)||'일정 미정'}): ${dpN(x.act)||dpN(x.output)}`).join('\n'),
+  staff:stf.length?stf.map(r=>`- ${dpN(r.name)}${dpN(r.dept)?` (${dpN(r.dept)})`:''}: ${dpN(r.career)||'사업 운영'}`).join('\n'):Object.entries(byS).map(([s,ns])=>`- ${s}: ${ns.join(', ')} 담당`).join('\n'),
+  settle:tb?`총 예산 ${won(tb)}원 중 ${tsA.length?`${won(ts)}원을 집행하여 집행률 ${Math.round(ts/tb*1000)/10}%, 잔액 ${won(tb-ts)}원이다.`:'집행액은 14번 결과보고서의 결산을 쓰면 계산된다.'}`:'',
+  proc:I.map((x,i)=>{const t=dpN(dpRep(x.n).proc);return `(${i+1}) ${x.n}: ${t||`${evWhen(x.n)?`계획한 ${evWhen(x.n)} 일정`:'계획한 일정'}에 맞춰 진행하였으며, 참여자 출석과 활동 기록으로 진행 과정을 점검하였다.`}`}).join('\n'),
+  resP:stf.length?`${stf.map(r=>dpN(r.name)).join(', ')}이(가) 투입되어 역할을 나누어 사업을 운영하였다.`:(Object.keys(byS).length?`${Object.keys(byS).join(', ')}이(가) 세부사업을 나누어 맡아 운영하였다.`:''),
+  resF:places.length?`${places.join(', ')}에서 진행하였고, 사업 진행에 필요한 기자재와 물품을 준비하여 활용하였다.`:'',
+  resX:res.length?res.map(r=>`- ${dpN(r.name)}: ${dpN(r.plan)}`).join('\n'):'',
+  qty:T.pp!==''&&T.ap!==''?`계획 연인원 ${won(T.pp)}명 대비 실적 ${won(T.ap)}명(${evPct(T.ap,T.pp)})${T.pc!==''&&T.ac!==''?`, 계획 ${won(T.pc)}회 대비 ${won(T.ac)}회(${evPct(T.ac,T.pc)})`:''}${T.pm!==''&&T.am!==''?`, 세출 ${evPct(T.am,T.pm)} 집행`:''}으로 나타났다. (15번 평가보고서 참고)`:'',
+  sat:'',
+  perf:I.map((x,i)=>{const r=dpRep(x.n),m=x.meas;return `(${i+1}) ${x.n}: ${dpN(r.perf)||(m.length?m.map(y=>`${dpN(y.outcome)} - ${dpN(y.method)}로 측정, 지표 ${dpN(y.indicator)}`).join(' / '):'성과평가 내용을 써 주세요.')}`}).join('\n'),
+  sum:f.name?`「${f.name}」은(는) ${ps.length}개 세부사업(${ps.join(', ')})으로 운영되었다.${T.pp!==''&&T.ap!==''?` 계획 대비 연인원 ${evPct(T.ap,T.pp)}의 실적을 보였다.`:''} 운영 과정에서 드러난 어려움을 보완하여 다음 해에는 참여자 욕구를 반영한 프로그램 구성과 지역 자원 연계를 강화할 필요가 있다.`:''}}
+function frVal(){const A=frAuto(),o=frO().o||{},v={};FRK.forEach(([k])=>v[k]=k in o?o[k]:A[k]);return v}
+function frHTML(){if(!dpProgs().length)return `${tipH('4. 사업 목적 및 목표의 표에 사업명을 쓰면 결과보고서를 만들 수 있어요.')}<div class="empty">4번 사업 목적 및 목표에 사업명을 먼저 써 주세요.</div>`;
+ const v=frVal(),F=(k,lab,ph,big)=>`<div class="fld"><div class="fl"><label for="fr-${k}">${lab}</label></div><textarea id="fr-${k}" data-p="FR:_:${k}" class="${big?'frbig':''}" placeholder="${ph||lab}">${esc(v[k])}</textarea></div>`,Hh=t=>`<h3 class="sub2">${t}</h3>`;
+ const ps=dpProgs(),I=ps.map(n=>dpInfo(n,'14')),S=I.map(x=>dpSettle(x,dpRep(x.n))),tb=S.reduce((a,x)=>a+x.tb,0),ts=S.filter(x=>x.ts!=='').reduce((a,x)=>a+x.ts,0),any=S.some(x=>x.ts!=='');
+ const st=`<div class="scroll"><table class="ft dpt"><thead><tr><th>사업명</th><th>예산</th><th>결산</th><th>잔액</th><th>집행률</th></tr></thead><tbody>${I.map((x,i)=>`<tr><td class="dpc">${esc(x.n)}</td><td class="dpr">${dpW(S[i].tb)}</td><td class="dpr">${dpW(S[i].ts)}</td><td class="dpr">${dpW(S[i].bal)}</td><td class="dpc">${S[i].ts!==''&&S[i].tb?Math.round(S[i].ts/S[i].tb*1000)/10+'%':''}</td></tr>`).join('')}<tr class="dptot"><th>합계</th><td class="dpr"><b>${dpW(tb)}</b></td><td class="dpr"><b>${any?dpW(ts):''}</b></td><td class="dpr"><b>${any?dpW(tb-ts):''}</b></td><td class="dpc"><b>${any&&tb?Math.round(ts/tb*1000)/10+'%':''}</b></td></tr></tbody></table></div>`;
+ return `${tipH('전체 사업의 결과보고서예요. 1~14번(특히 13·14번)과 15번 평가보고서 내용을 모아 자동으로 채워요. 모든 칸을 고쳐 쓸 수 있어요. 과정평가는 표를 옮기지 말고 세부항목별로 깊이 있게 써요. 만족도평가는 하지 않았으면 비워 두면 Word에서 빠져요. 사진은 Word로 저장하거나 인쇄한 뒤 붙여요.')}
+${F('name','사업명')}${Hh('1. 프로그램 개요')}${F('purpose','1) 목적')}${F('goals','2) 세부목표','',1)}<div class="g2">${F('when','3) 일시')}${F('place','4) 장소','13·14번 장소 칸을 쓰면 자동으로 들어가요')}</div>${F('target','5) 대상')}
+${Hh('2. 내용')}${F('sched','1) 일정','',1)}${F('staff','2) 인력 및 역할','',1)}
+${Hh('3. 결산')}${st}${F('settle','결산 설명')}
+${Hh('4. 평가')}${F('proc','1) 과정평가 (기존 표를 옮긴 평가가 아닌, 세부항목별 심화된 평가)','',1)}<p class="plh" style="margin:10px 0 6px">2) 자원투입의 평가</p>${F('resP','(1) 인력투입')}${F('resF','(2) 시설과 기자재 투입')}${F('resX','(3) 외부자원활동','5번 지역자원 활용계획을 쓰면 자동으로 들어가요')}${F('qty','3) 양적평가')}${F('sat','4) 만족도평가','만족도 조사를 하지 않았으면 비워 두세요 (Word에서 빠져요)')}${F('perf','5) 성과평가','',1)}
+${Hh('5. 총평 및 제언')}${F('sum','총평 및 제언','',1)}${Hh('6. 사진')}<p class="dpno">사진은 Word로 저장하거나 인쇄한 뒤 붙여요. Word에는 사진 칸 4개가 비어 있어요.</p>
+<div class="gtool dpbt"><button class="tb pri" data-frword>결과보고서 Word로 저장</button><button class="tb" data-frpv>미리보기 · 인쇄</button><button class="mini" data-frreset>자동 내용으로 되돌리기</button></div>`}
+function frDoc(){const v=frVal(),B=[],ps=dpProgs(),I=ps.map(n=>dpInfo(n,'14')),S=I.map(x=>dpSettle(x,dpRep(x.n))),H=(x,o={})=>({v:String(x??''),b:1,fill:DK.sky,color:DK.navy,al:'c',...o}),C=(x,o={})=>({v:String(x??''),...o});
+ const tx=t=>{const xs=String(t||'').split(/\n/).map(x=>x.trim()).filter(Boolean);if(!xs.length)xs.push(' ');xs.forEach(x=>B.push({t:'tx',v:x}))},sub=(t,x)=>{B.push({t:'h3',v:t});tx(x)};
+ B.push({t:'ttl',v:'결과보고서'});B.push({t:'table',w:[18,82],cl:300,rows:[[H('사업명'),C(v.name,{b:1,sz:11})]]});
+ B.push({t:'h2',v:'1. 프로그램 개요'});sub('1) 목적',v.purpose);sub('2) 세부목표',v.goals);sub('3) 일시',v.when);sub('4) 장소',v.place);sub('5) 대상',v.target);
+ B.push({t:'h2',v:'2. 내용'});sub('1) 일정',v.sched);sub('2) 인력 및 역할',v.staff);
+ B.push({t:'h2',v:'3. 결산'});const tb=S.reduce((a,x)=>a+x.tb,0),any=S.some(x=>x.ts!==''),ts=S.filter(x=>x.ts!=='').reduce((a,x)=>a+x.ts,0);
+ B.push({t:'table',w:[34,18,18,18,12],cl:300,rows:[[H('사업명'),H('예산'),H('결산'),H('잔액'),H('집행률')],...I.map((x,i)=>[C(x.n,{al:'c'}),C(dpW(S[i].tb),{al:'r'}),C(dpW(S[i].ts),{al:'r'}),C(dpW(S[i].bal),{al:'r'}),C(S[i].ts!==''&&S[i].tb?Math.round(S[i].ts/S[i].tb*1000)/10+'%':'',{al:'c'})]),[H('합계'),C(dpW(tb),{al:'r',b:1}),C(any?dpW(ts):'',{al:'r',b:1}),C(any?dpW(tb-ts):'',{al:'r',b:1}),C(any&&tb?Math.round(ts/tb*1000)/10+'%':'',{al:'c',b:1})]]});if(dpN(v.settle))tx(v.settle);
+ B.push({t:'h2',v:'4. 평가'});sub('1) 과정평가',v.proc);B.push({t:'h3',v:'2) 자원투입의 평가'});B.push({t:'tx',v:'(1) 인력투입',b:1});tx(v.resP);B.push({t:'tx',v:'(2) 시설과 기자재 투입',b:1});tx(v.resF);B.push({t:'tx',v:'(3) 외부자원활동',b:1});tx(v.resX);
+ sub('3) 양적평가',v.qty);let no=4;if(dpN(v.sat)){sub('4) 만족도평가',v.sat);no=5}sub(`${no}) 성과평가`,v.perf);
+ B.push({t:'h2',v:'5. 총평 및 제언'});tx(v.sum);
+ B.push({t:'h2',v:'6. 사진'});B.push({t:'table',w:[50,50],cl:300,rows:[[C('\n\n\n\n\n\n\n\n'),C('\n\n\n\n\n\n\n\n')],[C('내용(                    )',{al:'c'}),C('내용(                    )',{al:'c'})],[C('\n\n\n\n\n\n\n\n'),C('\n\n\n\n\n\n\n\n')],[C('내용(                    )',{al:'c'}),C('내용(                    )',{al:'c'})]]});
+ return B}
+function evInput(a,v){if(a[0]==='EV'){if(a[2]==='date'){evSet(o=>{o.date=v});return}const n=dpD(a[1]);evSet(o=>{o.r=o.r||{};o.r[n]=o.r[n]||{};o.r[n][a[2]]=v});evFoot()}else frSet(o=>{o.o=o.o||{};o.o[a[2]]=v})}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-evword],[data-evpv],[data-evreset],[data-frword],[data-frpv],[data-frreset]');if(!b||!cur)return;const EVb=b.dataset.evword!=null||b.dataset.evpv!=null||b.dataset.evreset!=null;
+ if(b.dataset.evreset!=null||b.dataset.frreset!=null){modal('자동 내용으로 되돌리기',EVb?'15번에서 고친 계획·실적·내용·평가 칸을 지우고 다른 문항 내용으로 다시 채워요. 날짜는 그대로 남아요.':'16번에서 고친 내용을 모두 지우고 다른 문항 내용으로 다시 채워요.',[['취소',close],['되돌리기',()=>{close();if(EVb)evSet(o=>{delete o.r});else frSet(o=>{delete o.o});EVb?(()=>{const x=$('#evBox');if(x)x.innerHTML=evHTML()})():(()=>{const x=$('#frBox');if(x)x.innerHTML=frHTML()})()},1]]);return}
+ dpGate(async()=>{const B=EVb?evDoc():frDoc(),TT=EVb?'평가보고서':'결과보고서',pt=EVb?0:1,fn=((SL(cur)?GN(cur)+'_'+(P().f.members||''):GN(cur)+(P().f.team?'_'+P().f.team:''))+'_'+TT).replace(/[\\/:*?"<>|]/g,'');
+  if(b.dataset.evpv!=null||b.dataset.frpv!=null){openPV(null,{B,title:TT,fn,noDeck:1,portrait:pt});return}
+  try{await dpSave({filename:fn+'.docx',data:zipStore(docxFiles(B,TT,pt))});toast('Word 파일을 저장했어요')}catch(x){const c=x?.code;if(c==='declined'||x?.name==='AbortError')return;toast(c==='host_unavailable'?'이 앱에서는 파일을 저장할 수 없어요. 브라우저나 컴퓨터에서 열어 저장해 주세요.':'파일을 저장하지 못했어요.')}})});
+
 let unsub=null;
 function subscribe(){if(typeof unsub==='function')try{unsub()}catch(e){}unsub=null;if(SL(cur)){$('#st').textContent='이 기기에만 저장돼요 · 다른 학생은 볼 수 없어요';return}if(!db||!cur)return;const g=cur;
  const to=setTimeout(()=>{if(!live)$('#st').textContent='서버 응답이 늦어요 · 이 브라우저에는 저장돼요'},10000);
@@ -854,7 +944,8 @@ $('#form').addEventListener('input',e=>{const el=e.target,k=el.dataset.p;if(!k)r
  else if(a[0]==='SO'){p.svy.qs[a[1]].opts[a[2]][a[3]]=v;touch('svy')}
  else if(a[0]==='G'){if(a[2]==='task')p.sch[a[1]].task=v;else{p.sch[a[1]].m[a[2]]=el.checked;barRow(a[1])}touch('sch')}
  else if(a[0]==='E'){p.etc=v;touch('etc')}
- else if(a[0]==='DP'||a[0]==='DR'){dpInput(a,v)}});
+ else if(a[0]==='DP'||a[0]==='DR'){dpInput(a,v)}
+ else if(a[0]==='EV'||a[0]==='FR'){evInput(a,v)}});
 $('#form').addEventListener('change',e=>{if(e.target.dataset.p==='S'){P().schStart=Number(e.target.value)||1;touch('schStart');rr();return}if(e.target.tagName==='SELECT'&&e.target.dataset.p){const a=e.target.dataset.p.split(':');P()[a[1]][a[2]][a[3]]=e.target.value;touch(a[1])}});
 
 let undo=null,tt=0;
@@ -1948,7 +2039,7 @@ function docxXML(B,pt){const W=(pt?11906:16838)-2*1080;let pb=false;
  const body=B.map(b=>{const o=pb;if(b.t!=='pb')pb=false;
   if(b.t==='pb'){pb=true;return ''}
   if(b.t==='title')return `<w:tbl><w:tblPr><w:tblW w:w="${W}" w:type="dxa"/><w:tblLayout w:type="fixed"/><w:tblCellMar><w:top w:w="240" w:type="dxa"/><w:left w:w="360" w:type="dxa"/><w:bottom w:w="240" w:type="dxa"/><w:right w:w="360" w:type="dxa"/></w:tblCellMar></w:tblPr><w:tblGrid><w:gridCol w:w="${W}"/></w:tblGrid><w:tr><w:tc><w:tcPr><w:tcW w:w="${W}" w:type="dxa"/><w:tcBorders><w:top w:val="nil"/><w:left w:val="single" w:sz="48" w:color="${DK.blue}"/><w:bottom w:val="nil"/><w:right w:val="nil"/></w:tcBorders><w:shd w:val="clear" w:color="auto" w:fill="${DK.sky}"/></w:tcPr>${dxP('사회복지공동모금회 프로포절 · 사업계획서',{sz:10,color:DK.blue,b:1,after:60})}${dxP(b.v,{sz:22,b:1,color:DK.navy,after:60,line:300})}${dxP(b.sub,{sz:11,color:DK.mut})}</w:tc></w:tr></w:tbl>${dxP('',{after:160})}`;
-  if(b.t==='ttl')return dxP(b.v,{sz:20,b:1,al:'c',color:DK.ink,after:240,line:300,pb:o});if(b.t==='h1')return dxP(b.v,{sz:15,b:1,color:DK.navy,before:o?0:280,after:140,bd:12,keep:1,pb:o,line:300});
+  if(b.t==='tx')return dxP(b.v,{sz:10.5,color:DK.ink,line:340,after:40,left:240,b:b.b?1:0});if(b.t==='ttl')return dxP(b.v,{sz:20,b:1,al:'c',color:DK.ink,after:240,line:300,pb:o});if(b.t==='h1')return dxP(b.v,{sz:15,b:1,color:DK.navy,before:o?0:280,after:140,bd:12,keep:1,pb:o,line:300});
   if(b.t==='h2')return dxP(b.v,{sz:12,b:1,color:DK.blue,before:160,after:80,keep:1,line:300});
   if(b.t==='h3')return dxP(b.v,{sz:11,b:1,color:DK.navy,shd:DK.sky2,before:120,after:80,keep:1,line:300,left:60});
   if(b.t==='p')return dxP(b.v,{sz:10.5,color:DK.ink,line:480,after:60,ind:220,al:'j'});
@@ -2127,11 +2218,11 @@ function printHTML(B,png){const c=x=>'#'+x;let pb=false;
  const body=B.map(b=>{const o=pb;if(b.t!=='pb')pb=false;const cls=o?' class="pbk"':'';
   if(b.t==='pb'){pb=true;return ''}
   if(b.t==='title')return `<div class="dcover"><small>사회복지공동모금회 프로포절 · 사업계획서</small><h1>${esc(b.v)}</h1><p>${esc(b.sub)}</p></div>`;
-  if(b.t==='ttl')return `<h1 class="dttl${o?' pbk':''}">${esc(b.v)}</h1>`;if(b.t==='h1')return `<h2${cls}>${esc(b.v)}</h2>`;if(b.t==='h2')return `<h3>${esc(b.v)}</h3>`;if(b.t==='h3')return `<h4>${esc(b.v)}</h4>`;
+  if(b.t==='tx')return `<p class="dtx">${b.b?'<b>'+esc(b.v)+'</b>':esc(b.v)}</p>`;if(b.t==='ttl')return `<h1 class="dttl${o?' pbk':''}">${esc(b.v)}</h1>`;if(b.t==='h1')return `<h2${cls}>${esc(b.v)}</h2>`;if(b.t==='h2')return `<h3>${esc(b.v)}</h3>`;if(b.t==='h3')return `<h4>${esc(b.v)}</h4>`;
   if(b.t==='p')return `<p class="dp">${esc(b.v)}</p>`;if(b.t==='ref')return `<p class="dref">${b.parts.map(x=>x.it?`<i>${esc(x.v)}</i>`:esc(x.v)).join('')}</p>`;if(b.t==='callout')return `<div class="dco">${esc(b.v)}</div>`;if(b.t==='figs')return `<div class="dfig" style="grid-template-columns:repeat(${b.cols||b.items.length},1fr)">${b.items.map(it=>`<figure>${png&&it.png?`<img src="${it.png.url}" alt="${esc(it.cap)}">`:it.svg}<figcaption>${esc(it.cap)}</figcaption></figure>`).join('')}</div>`;if(b.t==='note')return `<p class="dn" style="text-align:${b.al==='r'?'right':'left'}">${esc(b.v)}</p>`;
   if(b.t==='table'){const tw=b.w.reduce((a,x)=>a+x,0);return `<table class="${b.lm?'dlm':'dt'}${o?' pbk':''}"><colgroup>${b.w.map(x=>`<col style="width:${(x/tw*100).toFixed(2)}%">`).join('')}</colgroup>${b.rows.map((r,ri)=>{const tr=`<tr>${r.map((x,j)=>cell(x,ri,b,j)).join('')}</tr>`;return ri===0&&!b.lm&&r.every(x=>x.b&&x.fill===DK.sky)?`<thead>${tr}</thead><tbody>`:tr}).join('')}${b.rows[0]&&!b.lm&&b.rows[0].every(x=>x.b&&x.fill===DK.sky)?'</tbody>':''}</table>`}return ''}).join('');
  return body}
-const PRINT_CSS=`.dttl{text-align:center;font-size:22pt;font-weight:700;margin:0 0 18px;color:#1F2937}@page{size:A4 landscape;margin:14mm 16mm}
+const PRINT_CSS=`.dtx{margin:2px 0 4px 18px;line-height:1.6}.dttl{text-align:center;font-size:22pt;font-weight:700;margin:0 0 18px;color:#1F2937}@page{size:A4 landscape;margin:14mm 16mm}
 .doc,.doc *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .doc{font-family:'Malgun Gothic','맑은 고딕','Apple SD Gothic Neo','Noto Sans KR',sans-serif;color:#1F2937;font-size:10.5pt;line-height:1.5;background:#fff}
 .doc .dcover{background:linear-gradient(135deg,#DCEEFB,#EEF6FD 70%);border-left:8px solid #2B6CB0;border-radius:4px;padding:18px 26px;margin:0 0 12px}
@@ -2151,7 +2242,7 @@ const PRINT_CSS=`.dttl{text-align:center;font-size:22pt;font-weight:700;margin:0
 .doc .dfig{display:grid;gap:10px;margin:6px 0 10px;break-inside:avoid}.doc .dfig figure{margin:0;border:1px solid #A9C8E6;border-radius:8px;padding:8px;background:#fff;display:flex;flex-direction:column;justify-content:flex-end}.doc .dfig svg,.doc .dfig img{width:100%;height:auto;max-height:330px;object-fit:contain;display:block}.doc .dfig figcaption{text-align:center;font-size:9pt;font-weight:700;color:#2B6CB0;margin-top:6px}
 .doc .dref{margin:0 0 6px;padding-left:3em;text-indent:-3em;line-height:1.8;font-size:10.5pt;word-break:keep-all}.doc .dco{background:#EEF6FD;border-left:6px solid #2B6CB0;border-radius:4px;padding:10px 14px;margin:4px 0 14px;color:#1E3A5F;line-height:1.9;font-size:10.5pt;break-inside:avoid}`;
 
-const SECK={dplan:{k:['dpl']},drep:{k:['drp']},name:{f:['team','members','p_target','p_problem','p_change','name'],k:['names','namesFor','ideas','ideasFor']},need:{fre:/^n\d/},target:{f:['area','target','select'],k:['real']},goal:{f:['goalmain'],k:['goals']},cont:{k:['prog','evals','staff','pr','res']},sched:{k:['sch','schStart']},bplan:{k:['bud']},future:{k:['meas']},logic:{k:['lm']},survey:{k:['svy'],pre:['vote_']},qual:{k:['fgi'],pre:['fgn_']},prepost:{k:['pp','ppa'],pre:['ppr_']}};
+const SECK={dplan:{k:['dpl']},drep:{k:['drp']},evrep:{k:['ev15']},fnrep:{k:['fr16']},name:{f:['team','members','p_target','p_problem','p_change','name'],k:['names','namesFor','ideas','ideasFor']},need:{fre:/^n\d/},target:{f:['area','target','select'],k:['real']},goal:{f:['goalmain'],k:['goals']},cont:{k:['prog','evals','staff','pr','res']},sched:{k:['sch','schStart']},bplan:{k:['bud']},future:{k:['meas']},logic:{k:['lm']},survey:{k:['svy'],pre:['vote_']},qual:{k:['fgi'],pre:['fgn_']},prepost:{k:['pp','ppa'],pre:['ppr_']}};
 /* 지정한 칸을 비우고 되돌리기용 이전 값을 돌려줌 */
 function clearPart(g,spec){const p=D[g],nb=BLANK(),old={f:{},k:{}};
  const fks=Object.keys(p.f||{}).filter(k=>spec.all||(spec.f||[]).includes(k)||(spec.fre&&spec.fre.test(k)));
