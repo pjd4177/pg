@@ -270,7 +270,7 @@ table{border-collapse:collapse;width:100%}
 .mc span{pointer-events:none;position:absolute;inset:8px 2px;border-radius:8px;background:var(--paper);border:1px solid var(--ln)}
 .g td.mid .mc span{left:-3px;right:-3px;border-radius:0}.g td.st .mc span{right:-3px;border-radius:9px 0 0 9px}.g td.en .mc span{left:-3px;border-radius:0 9px 9px 0}
 .g td.mid,.g td.st,.g td.en{position:relative;z-index:0}
-.gtool{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.dpsel{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}.dpsel label{font-weight:700}.dpsel select{min-width:260px;font-size:16px;padding:8px 12px}.dpcnt{color:var(--mut);font-size:13px}.dpt{min-width:760px;table-layout:fixed;width:100%}.dpt th{white-space:normal}.dpt .dpl{background:var(--paper)}.dpt .dpl small{display:block;font-weight:400;font-size:11px;color:var(--mut);margin-top:2px}.dpt .dph th{font-size:13px}.dpt td{font-size:14px;line-height:1.55}.dpt td.dpc{text-align:center}.dpt td.dpr{text-align:right;white-space:nowrap}.dpt td.dpn{font-weight:700;font-size:16px}.dpt td.dpsub{color:var(--mut);font-size:13px}.dpt input,.dpt textarea{width:100%}.dpt textarea{min-height:58px}.dpno{color:var(--mut);font-size:13px}.dpbt{margin-top:14px}.gtool label{font-weight:700;font-size:15px}.gtool select{width:auto;min-width:96px}.gtool .mini{margin-top:0;min-height:44px}
+.gtool{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:10px}.dpsel{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:6px 0 14px}.dpsel label{font-weight:700}.dpsel select{min-width:260px;font-size:16px;padding:8px 12px}.dpcnt{color:var(--mut);font-size:13px}.dpt{min-width:760px;table-layout:fixed;width:100%}.dpt th{white-space:normal}.dpt .dpl{background:var(--paper)}.dpt .dpl small{display:block;font-weight:400;font-size:11px;color:var(--mut);margin-top:2px}.dpt .dph th{font-size:13px}.dpt td{font-size:14px;line-height:1.55}.dpt td.dpc{text-align:center}.dpt td.dpr{text-align:right;white-space:nowrap}.dpt td.dpn{font-weight:700;font-size:16px}.dpt td.dpsub{color:var(--mut);font-size:13px}.dpt input,.dpt textarea{width:100%}.dpt textarea{min-height:58px}.dpno{color:var(--mut);font-size:13px}.dpbt{margin-top:14px}.dpt input.dpn{font-weight:700;font-size:16px;text-align:center}.dpoc{display:flex;gap:4px;align-items:center}.dpoc>textarea,.dpoc>input{flex:1}.dpoc>span{flex:1}.dpt .dpx{width:30px;height:30px;font-size:18px;flex:none}.dpt tr.dpadd td{padding:4px 8px}.dpt tr.dpadd .add{margin:0;min-height:34px}.gtool label{font-weight:700;font-size:15px}.gtool select{width:auto;min-width:96px}.gtool .mini{margin-top:0;min-height:44px}
 .mc input:checked+span{background:var(--acc);border-color:var(--acc)}
 .mc input:focus-visible+span{outline:3px solid var(--ink)}
 .lm{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:22px}
@@ -713,64 +713,81 @@ async function adminRun(){if(running||!cur)return;running=true;const g=cur;
  catch(e){close();toast('자동 실행 중 문제가 생겼어요. 다시 눌러 주세요.')}
  running=false}
 document.addEventListener('click',e=>{if(e.target.closest('[data-adminrun]')){e.preventDefault();askCode('관리자 실행','관리자 비밀번호를 넣으면 1~12번을 모두 예시로 채우고 관리자에게 보내요. (이미 쓴 칸의 예시도 새로 바뀔 수 있어요)',()=>adminRun())}});
-/* ---------- 13·14번: 세부사업 실행계획서 · 세부결과보고서 (4·5·7·8번에서 자동으로 가져옴) ---------- */
+/* ---------- 13·14번: 세부사업 실행계획서 · 세부결과보고서 (4·5·7·8번에서 가져오고, 모든 칸을 고칠 수 있음) ---------- */
 const dpN=v=>String(v??'').replace(/\s+/g,' ').trim();
 const dpE=n=>encodeURIComponent(n),dpD=n=>{try{return decodeURIComponent(n)}catch(e){return n}};
-function dpProgs(p=P()){const o=[];(p.goals||[]).forEach((g,gi)=>(g.items||[]).forEach((it,j)=>{const n=dpN(it.program);if(n&&!o.includes(n))o.push(n)}));return o}
+function dpProgs(p=P()){const o=[];(p.goals||[]).forEach(g=>(g.items||[]).forEach(it=>{const n=dpN(it.program);if(n&&!o.includes(n))o.push(n)}));return o}
 function dpSel(k){const ps=dpProgs();let v='';try{v=sessionStorage.getItem('swp.dp'+k+'.'+cur)||''}catch(e){}return ps.includes(v)?v:(ps[0]||'')}
 function dpPrep(n){return /홍보/.test(n)?'홍보 대상·매체 정하기, 홍보물 제작 및 배포 계획 수립':/모집|선발|접수/.test(n)?'모집 공고문·신청서 준비, 대상자 선정 기준 확인':/검사|평가|측정|조사/.test(n)?'척도 검사지·동의서 준비, 검사 일정 안내':'대상자 확인, 강사 섭외, 장소·물품 준비'}
 function dpPost(n){return /홍보/.test(n)?'홍보 실적(배포 수·반응) 정리 및 결과보고서 작성':/모집|선발|접수/.test(n)?'선정 결과 안내, 참여자 명단 정리 및 결과보고서 작성':/검사|평가|측정|조사/.test(n)?'검사 결과 입력·분석 및 결과보고서 작성':'참여자 만족도 조사, 성과 측정 결과 정리 및 결과보고서 작성'}
 function dpRowsDef(n,pr){const w=dpN(pr.when),ms=/월/.test(w)?[...w.matchAll(/\d{1,2}/g)].map(x=>+x[0]).filter(x=>x>=1&&x<=12):[],m1=ms.length?ms[0]:null,m2=ms.length?ms[ms.length-1]:null;
  const act=dpN(pr.act).split(/\n|(?<=[.다요])\s+/).map(x=>x.replace(/^[-·•\s]+/,'')).filter(Boolean)[0]||`${n} 진행`;
  return [{d:m1?`~ ${m1}월 초`:'~ 사업 시작 전',a:`${n} 계획서 작성 및 준비 (${dpPrep(n)})`,l:''},{d:w||'사업 기간',a:`${act} (사업목표에 맞춰 수행하고 출석·활동 기록 남기기)`,l:''},{d:m2?`${m2}월 말 ~`:'사업 종료 후 ~',a:dpPost(n),l:''}]}
-function dpInfo(n,p=P()){const f=p.f||{},nn=dpN(n);let g=null,it=null;(p.goals||[]).some(x=>(x.items||[]).some(y=>{if(dpN(y.program)===nn){g=x;it=y;return true}return false}));g=g||{};it=it||{};
+const DPF=[['title','사업명'],['purpose','목적'],['goal','목표'],['output','산출목표'],['act','세부내용'],['target','대상'],['result','전체실적'],['staff','담당']];
+const dpL=(k,n)=>{const p=P(),o=p[k];return (o&&typeof o==='object'&&o[n])||{}};
+/* 자동 내용: 4·5·7·8번에서 가져옴 */
+function dpAuto(nn,p=P()){const f=p.f||{};let g=null,it=null;(p.goals||[]).some(x=>(x.items||[]).some(y=>{if(dpN(y.program)===nn){g=x;it=y;return true}return false}));g=g||{};it=it||{};
  const pr=(p.prog||[]).find(r=>dpN(r.program)===nn)||(p.prog||[]).find(r=>nn&&dpN(r.program).includes(nn))||{};
  let bud=(p.bud||[]).filter(r=>dpN(r.semok)===nn&&(r.kwan||'사업비')==='사업비');if(!bud.length)bud=(p.bud||[]).filter(r=>nn&&dpN(r.semok).includes(nn)&&(r.kwan||'사업비')==='사업비');
  const gp=dpN(g.purpose);let meas=(p.meas||[]).filter(r=>gp&&dpN(r.goal)===gp);if(!meas.length&&g.outcome)meas=(p.meas||[]).filter(r=>dpN(r.outcome)===dpN(g.outcome));
- const st=(p.dpl&&p.dpl[nn])||null,rows=st&&Array.isArray(st.rows)&&st.rows.length?st.rows:dpRowsDef(nn,pr);
- return {n:nn,purpose:f.goalmain||'',goal:g.purpose||'',output:it.output||'',outcome:g.outcome||'',act:pr.act||'',target:pr.target||'',result:pr.result||'',staff:pr.staff||'',when:pr.when||'',rows,bud,meas}}
-const dpRep=n=>{const p=P();return (p.drp&&p.drp[n])||{}};
+ return {purpose:f.goalmain||'',goal:g.purpose||'',output:it.output||'',act:pr.act||'',target:pr.target||'',result:pr.result||'',staff:pr.staff||'',rows:dpRowsDef(nn,pr),
+  bud:bud.map(r=>({semok:r.semok||nn,req:r.req??'',basis:r.basis||'',note:'-'})),meas:meas.map(r=>({outcome:r.outcome||'',method:r.method||'',indicator:r.indicator||''}))}}
+/* 13번: 자동 내용 위에 13번에서 고친 내용 · 14번: 그 위에 14번에서 고친 내용 */
+function dpInfo(n,k){const nn=dpN(n),A=dpAuto(nn),L13=dpL('dpl',nn),L14=k==='14'?dpL('drp',nn):{},o13=L13.o||{},o14=L14.o||{},R=k==='14';
+ const pick=key=>key in o14?o14[key]:key in o13&&key!=='title'?o13[key]:A[key];const arr=key=>Array.isArray(L14[key])?L14[key]:Array.isArray(L13[key])?L13[key]:A[key];
+ const I={n:nn,title:'title' in o14?o14.title:R?`${nn} 사업 결과보고`:('title' in o13?o13.title:`${nn} 사업 계획`),rows:arr('rows'),bud:arr('bud'),meas:Array.isArray(L13.meas)?L13.meas:A.meas};
+ DPF.slice(1).forEach(([key])=>I[key]=pick(key));return I}
+const dpRep=n=>dpL('drp',n);
 function dpSet(k,n,fn){const p=P(),o=p[k]&&typeof p[k]==='object'?JSON.parse(JSON.stringify(p[k])):{};o[n]=o[n]||{};fn(o[n]);p[k]=o;touch(k)}
+const dpKey=k=>k==='14'?'drp':'dpl';
 const dpW=v=>v===''||v==null||isNaN(Number(v))?'':won(Number(v))+'원';
-function dpSettle(I,R){const s=R.s||{},c=R.c||{};let tb=0,ts=0,any=false;const rows=I.bud.map((r,i)=>{const b=Number(r.req)||0,sv=s[i];tb+=b;const has=sv!==''&&sv!=null&&!isNaN(Number(sv));if(has){ts+=Number(sv);any=true}return {semok:r.semok||I.n,b,c:c[i]||'',s:has?Number(sv):'',bal:has?b-Number(sv):''}});return {rows,tb,ts:any?ts:'',bal:any?tb-ts:''}}
+function dpSettle(I,R){const s=R.s||{},c=R.c||{};let tb=0,ts=0,any=false;const rows=I.bud.map((r,i)=>{const b=Number(r.req)||0,sv=s[i];tb+=b;const has=sv!==''&&sv!=null&&!isNaN(Number(sv));if(has){ts+=Number(sv);any=true}return {semok:r.semok||'',b,c:c[i]||'',s:has?Number(sv):'',bal:has?b-Number(sv):''}});return {rows,tb,ts:any?ts:'',bal:any?tb-ts:''}}
 function dpQ(R){const a=Number(R.plan),b=Number(R.join);return R.plan!==''&&R.join!==''&&R.plan!=null&&R.join!=null&&a>0&&!isNaN(b)?Math.round(b/a*1000)/10+'%':''}
-const dpV=(v,src)=>dpN(v)?esc(v).replace(/\n/g,'<br>'):`<span class="dpno">${src}에서 써 주세요</span>`;
-function dpHTML(k){const ps=dpProgs(),R=k==='14';if(!ps.length)return `${tipH('4. 사업 목적 및 목표의 표에 사업명을 쓰면 여기서 사업을 고를 수 있어요.')}<div class="empty">4번 사업 목적 및 목표에 사업명을 먼저 써 주세요.</div>`;
- const n=dpSel(k),I=dpInfo(n),E=dpE(n),Rp=dpRep(n);
- const tip=R?'계획서와 같은 내용을 가져오고, 결산·양적평가·과정평가·성과평가는 직접 써요. 결산 금액을 넣으면 잔액이 자동으로 계산돼요. 사진은 Word로 저장하거나 인쇄한 뒤 붙여요(용량이 커서 앱에는 넣지 않아요).':'4번 사업 목적 및 목표의 사업을 고르면 목적·목표·산출목표·기대효과는 4번에서, 대상·전체실적·담당·실행일·세부내용은 5번에서, 예산은 7번에서, 성과목표는 8번에서 자동으로 가져와요. 실행일과 세부내용(사전·수행·사후)은 예시가 들어가니 우리 사업에 맞게 고쳐 써요.';
- const L=(t,s)=>`<th class="dpl">${t}${s?`<small>${s}</small>`:''}</th>`;
+function dpHTML(k){const ps=dpProgs(),R=k==='14',X=R?'DR':'DP';if(!ps.length)return `${tipH('4. 사업 목적 및 목표의 표에 사업명을 쓰면 여기서 사업을 고를 수 있어요.')}<div class="empty">4번 사업 목적 및 목표에 사업명을 먼저 써 주세요.</div>`;
+ const n=dpSel(k),I=dpInfo(n,k),E=dpE(n),Rp=dpRep(n);
+ const tip=R?'13번 계획서에 쓴 내용을 그대로 가져와요. 모든 칸을 고칠 수 있고, 여기서 고친 내용은 14번에만 들어가요. 결산 금액을 넣으면 잔액이 자동으로 계산돼요. 사진은 Word로 저장하거나 인쇄한 뒤 붙여요(용량이 커서 앱에는 넣지 않아요).':'사업을 고르면 목적·목표·산출목표는 4번에서, 세부내용·대상·전체실적·담당은 5번에서, 예산은 7번에서, 성과목표는 8번에서 가져와요. 실행일(사전·수행·사후)은 예시가 들어가요. 모든 칸을 우리 사업에 맞게 고쳐 쓸 수 있어요. 여기서 고친 내용은 4·5·7·8번을 바꾸지 않아요.';
+ const L=t=>`<th class="dpl">${t}</th>`;
+ const TA=(key,lab,ph)=>`<textarea data-p="${X}:${E}:f:${key}" aria-label="${lab}" placeholder="${ph||lab}">${esc(I[key])}</textarea>`;
+ const IN=(path,v,lab,num)=>num?`<input type="number" inputmode="numeric" min="0" step="1000" data-p="${X}:${E}:${path}" aria-label="${lab}" placeholder="${lab}" value="${esc(v??'')}">`:`<input type="text" data-p="${X}:${E}:${path}" aria-label="${lab}" placeholder="${lab}" value="${esc(v??'')}">`;
+ const TX=(path,v,lab)=>`<textarea data-p="${X}:${E}:${path}" aria-label="${lab}" placeholder="${lab}">${esc(v??'')}</textarea>`;
+ const DEL=(t,i)=>`<button class="del dpx" data-dpdel="${k}:${E}:${t}:${i}" aria-label="이 줄 삭제">×</button>`,ADD=(t,lab,cs)=>`<tr class="dpadd"><td colspan="${cs||6}"><button class="add" data-dpadd="${k}:${E}:${t}">+ ${lab} 줄 추가</button></td></tr>`;
  const sel=`<div class="dpsel"><label for="dps${k}">사업 선택</label><select id="dps${k}" class="in" data-dpsel="${k}">${ps.map(x=>`<option value="${esc(x)}"${x===n?' selected':''}>${esc(x)}</option>`).join('')}</select><span class="dpcnt">4번의 사업 ${ps.length}개</span></div>`;
- const btn=`<div class="gtool dpbt"><button class="tb pri" data-dpword="${k}">이 사업 Word로 저장</button><button class="tb" data-dpall="${k}">모든 사업 Word로 저장 (${ps.length}개)</button><button class="tb" data-dppv="${k}">미리보기 · 인쇄</button>${R?'':'<button class="mini" data-dpreset="'+E+'">실행일 예시 다시 넣기</button>'}</div>`;
- const rows=I.rows.map((r,i)=>R?`<tr><td class="dpc">${esc(r.d)}</td><td colspan="4">- ${esc(r.a)}</td><td class="dpc">${esc(r.l)}</td></tr>`:`<tr><td><input type="text" data-p="DP:${E}:${i}:d" aria-label="실행일 ${i+1}" value="${esc(r.d)}"></td><td colspan="4"><textarea data-p="DP:${E}:${i}:a" aria-label="세부내용 ${i+1}">${esc(r.a)}</textarea></td><td><input type="text" data-p="DP:${E}:${i}:l" aria-label="장소 ${i+1}" placeholder="장소" value="${esc(r.l)}"></td></tr>`).join('');
+ const btn=`<div class="gtool dpbt"><button class="tb pri" data-dpword="${k}">이 사업 Word로 저장</button><button class="tb" data-dpall="${k}">모든 사업 Word로 저장 (${ps.length}개)</button><button class="tb" data-dppv="${k}">미리보기 · 인쇄</button><button class="mini" data-dpreset="${k}:${E}">${R?'13번 내용으로 되돌리기':'자동 내용으로 되돌리기'}</button></div>`;
+ const rows=I.rows.map((r,i)=>`<tr><td>${IN(`r:${i}:d`,r.d,'실행일')}</td><td colspan="4"><div class="dpoc">${TX(`r:${i}:a`,r.a,'세부내용')}${DEL('r',i)}</div></td><td>${TX(`r:${i}:l`,r.l,'장소')}</td></tr>`).join('');
  let money;
- if(R){const S=dpSettle(I,Rp);money=`<tr><th class="dpl" rowspan="${S.rows.length+3}">결산<small>7번</small></th><td colspan="6" class="dpsub">- 예산과목 : 사업비 - ${esc(I.n)}</td></tr><tr class="dph"><th>세부내용</th><th>예산</th><th colspan="2">산출 내용</th><th>결산</th><th>잔액</th></tr>${S.rows.length?S.rows.map((r,i)=>`<tr><td class="dpc">${esc(r.semok)}</td><td class="dpr">${dpW(r.b)}</td><td colspan="2"><textarea data-p="DR:${E}:c:${i}" aria-label="산출 내용" placeholder="산출 내용">${esc(r.c)}</textarea></td><td><input type="number" inputmode="numeric" min="0" step="1000" data-p="DR:${E}:s:${i}" aria-label="결산" placeholder="결산 금액" value="${esc(r.s)}"></td><td class="dpr" id="dpbal${i}">${dpW(r.bal)}</td></tr>`).join(''):`<tr><td colspan="6"><span class="dpno">7번 예산계획에 세목이 "${esc(I.n)}"인 사업비를 써 주세요</span></td></tr>`}<tr class="dptot"><th>총액</th><td class="dpr"><b>${dpW(S.tb)}</b></td><td colspan="2" class="dpc">-</td><td class="dpr"><b id="dpts">${dpW(S.ts)}</b></td><td class="dpr"><b id="dptb">${dpW(S.bal)}</b></td></tr>`}
- else{const tot=I.bud.reduce((a,r)=>a+(Number(r.req)||0),0);money=`<tr><th class="dpl" rowspan="${Math.max(1,I.bud.length)+3}">예산<small>7번</small></th><td colspan="6" class="dpsub">- 예산과목 : 사업비 - ${esc(I.n)}</td></tr><tr class="dph"><th>세부내용</th><th>예산</th><th colspan="3">산출 근거</th><th>비고</th></tr>${I.bud.length?I.bud.map(r=>`<tr><td class="dpc">${esc(r.semok)}</td><td class="dpr">${dpW(r.req)}</td><td colspan="3">${esc(r.basis||'').replace(/\n/g,'<br>')}</td><td class="dpc">-</td></tr>`).join(''):`<tr><td colspan="6"><span class="dpno">7번 예산계획에 세목이 "${esc(I.n)}"인 사업비를 써 주세요</span></td></tr>`}<tr class="dptot"><th>총액</th><td class="dpr"><b>${dpW(tot)}</b></td><td colspan="4" class="dpc">-</td></tr>`}
- const evalH=R?`<tr><th class="dpl" rowspan="2">양적평가</th><th colspan="2">계획인원</th><th colspan="2">참여인원</th><th colspan="2">%</th></tr><tr><td colspan="2"><input type="number" inputmode="numeric" min="0" data-p="DR:${E}:plan" aria-label="계획인원" placeholder="명" value="${esc(Rp.plan??'')}"></td><td colspan="2"><input type="number" inputmode="numeric" min="0" data-p="DR:${E}:join" aria-label="참여인원" placeholder="명" value="${esc(Rp.join??'')}"></td><td colspan="2" class="dpc" id="dpq">${dpQ(Rp)}</td></tr><tr><th class="dpl">과정평가</th><td colspan="6"><textarea data-p="DR:${E}:proc" aria-label="과정평가" placeholder="사업 진행 과정에서 잘된 점, 어려웠던 점, 개선할 점">${esc(Rp.proc||'')}</textarea></td></tr><tr><th class="dpl">성과평가</th><td colspan="6"><textarea data-p="DR:${E}:perf" aria-label="성과평가" placeholder="성과목표, 측정방법, 관련지표를 근거로 써요">${esc(Rp.perf||'')}</textarea></td></tr><tr><th class="dpl">사진</th><td colspan="6"><span class="dpno">사진은 Word로 저장하거나 인쇄한 뒤 붙여요. Word에는 사진 칸 2개가 비어 있어요.</span></td></tr>`
-  :`<tr><th class="dpl" rowspan="${Math.max(1,I.meas.length)+1}">성과평가<small>8번</small></th><th colspan="2">성과목표</th><th colspan="2">측정방법</th><th colspan="2">관련지표</th></tr>${I.meas.length?I.meas.map(r=>`<tr><td colspan="2">${dpV(r.outcome,'8번')}</td><td colspan="2">${dpV(r.method,'8번')}</td><td colspan="2">${dpV(r.indicator,'8번')}</td></tr>`).join(''):`<tr><td colspan="6"><span class="dpno">8번 성과측정방법에 이 사업의 목표("${esc(I.goal||'4번 목표')}") 줄을 써 주세요</span></td></tr>`}`;
- return `${tipH(tip)}${sel}<div class="scroll"><table class="ft dpt"><colgroup><col style="width:13%"><col style="width:15%"><col style="width:12%"><col style="width:18%"><col style="width:14%"><col style="width:14%"><col style="width:14%"></colgroup><tbody>
-<tr><th class="dpl">사업명</th><td colspan="6" class="dpc dpn">${esc(I.n)} 사업 ${R?'결과보고':'계획'}</td></tr>
-<tr><th class="dpl">목적<small>4번</small></th><td colspan="6">${dpV(I.purpose,'4번 사업목표')}</td></tr>
-<tr><th class="dpl">목표<small>4번</small></th><td colspan="6">${dpV(I.goal,'4번')}</td></tr>
-<tr><th class="dpl">산출목표<small>4번</small></th><td colspan="6">${dpV(I.output,'4번')}</td></tr>
-<tr><th class="dpl">기대효과<small>4번</small></th><td colspan="6">${dpV(I.outcome,'4번')}</td></tr>
-<tr><th class="dpl">세부내용<small>5번</small></th><td colspan="6">${dpV(I.act,'5번')}</td></tr>
-<tr><th class="dpl" rowspan="${I.rows.length+3}">사업내용<small>5번</small></th><th colspan="2">대상</th><th colspan="2">전체실적</th><th colspan="2">담당</th></tr>
-<tr><td colspan="2" class="dpc">${dpV(I.target,'5번')}</td><td colspan="2" class="dpc">${dpV(I.result,'5번')}</td><td colspan="2" class="dpc">${dpV(I.staff,'5번')}</td></tr>
-<tr class="dph"><th>실행일</th><th colspan="4">세부내용</th><th>장소</th></tr>${rows}
+ if(R){const S=dpSettle(I,Rp);money=`<tr><th class="dpl" rowspan="${S.rows.length+4}">결산</th><td colspan="6" class="dpsub">- 예산과목 : 사업비 - ${esc(I.n)}</td></tr><tr class="dph"><th>세부내용</th><th>예산</th><th colspan="2">산출 내용</th><th>결산</th><th>잔액</th></tr>${S.rows.map((r,i)=>`<tr><td>${TX(`b:${i}:semok`,I.bud[i].semok,'세부내용')}</td><td>${IN(`b:${i}:req`,I.bud[i].req,'예산',1)}</td><td colspan="2">${TX(`c:${i}`,r.c,'산출 내용')}</td><td>${IN(`s:${i}`,r.s,'결산 금액',1)}</td><td class="dpr"><div class="dpoc"><span id="dpbal${i}">${dpW(r.bal)}</span>${DEL('b',i)}</div></td></tr>`).join('')}${ADD('b','결산')}<tr class="dptot"><th>총액</th><td class="dpr"><b id="dpbt">${dpW(S.tb)}</b></td><td colspan="2" class="dpc">-</td><td class="dpr"><b id="dpts">${dpW(S.ts)}</b></td><td class="dpr"><b id="dptb">${dpW(S.bal)}</b></td></tr>`}
+ else{const tot=I.bud.reduce((a,r)=>a+(Number(r.req)||0),0);money=`<tr><th class="dpl" rowspan="${I.bud.length+4}">예산</th><td colspan="6" class="dpsub">- 예산과목 : 사업비 - ${esc(I.n)}</td></tr><tr class="dph"><th>세부내용</th><th>예산</th><th colspan="3">산출 근거</th><th>비고</th></tr>${I.bud.map((r,i)=>`<tr><td>${TX(`b:${i}:semok`,r.semok,'세부내용')}</td><td>${IN(`b:${i}:req`,r.req,'예산',1)}</td><td colspan="3">${TX(`b:${i}:basis`,r.basis,'산출 근거')}</td><td><div class="dpoc">${IN(`b:${i}:note`,r.note,'비고')}${DEL('b',i)}</div></td></tr>`).join('')}${ADD('b','예산')}<tr class="dptot"><th>총액</th><td class="dpr"><b id="dpbt">${dpW(tot)}</b></td><td colspan="4" class="dpc">-</td></tr>`}
+ const evalH=R?`<tr><th class="dpl" rowspan="2">양적평가</th><th colspan="2">계획인원</th><th colspan="2">참여인원</th><th colspan="2">%</th></tr><tr><td colspan="2">${IN('plan',Rp.plan,'계획인원(명)',1)}</td><td colspan="2">${IN('join',Rp.join,'참여인원(명)',1)}</td><td colspan="2" class="dpc" id="dpq">${dpQ(Rp)}</td></tr><tr><th class="dpl">과정평가</th><td colspan="6">${TX('proc',Rp.proc,'사업 진행 과정에서 잘된 점, 어려웠던 점, 개선할 점')}</td></tr><tr><th class="dpl">성과평가</th><td colspan="6">${TX('perf',Rp.perf,'성과목표, 측정방법, 관련지표를 근거로 써요')}</td></tr><tr><th class="dpl">사진</th><td colspan="6"><span class="dpno">사진은 Word로 저장하거나 인쇄한 뒤 붙여요. Word에는 사진 칸 2개가 비어 있어요.</span></td></tr>`
+  :`<tr><th class="dpl" rowspan="${I.meas.length+2}">성과평가</th><th colspan="2">성과목표</th><th colspan="2">측정방법</th><th colspan="2">관련지표</th></tr>${I.meas.map((r,i)=>`<tr><td colspan="2">${TX(`m:${i}:outcome`,r.outcome,'성과목표')}</td><td colspan="2">${TX(`m:${i}:method`,r.method,'측정방법')}</td><td colspan="2"><div class="dpoc">${TX(`m:${i}:indicator`,r.indicator,'관련지표')}${DEL('m',i)}</div></td></tr>`).join('')}${ADD('m','성과평가')}`;
+ return `${tipH(tip)}${sel}<div class="scroll"><table class="ft dpt"><colgroup><col style="width:12%"><col style="width:15%"><col style="width:14%"><col style="width:17%"><col style="width:14%"><col style="width:14%"><col style="width:14%"></colgroup><tbody>
+<tr><th class="dpl">사업명</th><td colspan="6"><input type="text" class="dpn" data-p="${X}:${E}:f:title" aria-label="사업명" value="${esc(I.title)}"></td></tr>
+<tr>${L('목적','4번')}<td colspan="6">${TA('purpose','목적')}</td></tr>
+<tr>${L('목표','4번')}<td colspan="6">${TA('goal','목표')}</td></tr>
+<tr>${L('산출목표','4번')}<td colspan="6">${TA('output','산출목표')}</td></tr>
+<tr>${L('세부내용','5번')}<td colspan="6">${TA('act','세부내용','회기, 연인원 등')}</td></tr>
+<tr><th class="dpl" rowspan="${I.rows.length+4}">사업내용</th><th colspan="2">대상</th><th colspan="2">전체실적</th><th colspan="2">담당</th></tr>
+<tr><td colspan="2">${TA('target','대상')}</td><td colspan="2">${TA('result','전체실적')}</td><td colspan="2">${TA('staff','담당')}</td></tr>
+<tr class="dph"><th>실행일</th><th colspan="4">세부내용</th><th>장소</th></tr>${rows}${ADD('r','실행일')}
 ${money}${evalH}</tbody></table></div>${btn}`}
 function dpRefresh(k){const b=$('#dpBox'+k);if(b&&cur){const y=scrollY;b.innerHTML=dpHTML(k);scrollTo(0,y)}}
-function dpFoot(n){const I=dpInfo(n),S=dpSettle(I,dpRep(n));S.rows.forEach((r,i)=>{const e=$('#dpbal'+i);if(e)e.textContent=dpW(r.bal)});const a=$('#dpts'),b=$('#dptb');if(a)a.textContent=dpW(S.ts);if(b)b.textContent=dpW(S.bal);const q=$('#dpq');if(q)q.textContent=dpQ(dpRep(n))}
-function dpInput(a,v){const n=dpD(a[1]);if(a[0]==='DP'){const I=dpInfo(n),rows=JSON.parse(JSON.stringify(I.rows));rows[+a[2]][a[3]]=v;dpSet('dpl',n,o=>{o.rows=rows})}
- else{if(a[2]==='c'||a[2]==='s')dpSet('drp',n,o=>{o[a[2]]=o[a[2]]||{};o[a[2]][a[3]]=v});else dpSet('drp',n,o=>{o[a[2]]=v});dpFoot(n)}}
+function dpFoot(n,k){const I=dpInfo(n,k),t=$('#dpbt');if(t)t.textContent=dpW(I.bud.reduce((a,r)=>a+(Number(r.req)||0),0));if(k!=='14')return;const S=dpSettle(I,dpRep(n));S.rows.forEach((r,i)=>{const e=$('#dpbal'+i);if(e)e.textContent=dpW(r.bal)});const a=$('#dpts'),b=$('#dptb');if(a)a.textContent=dpW(S.ts);if(b)b.textContent=dpW(S.bal);const q=$('#dpq');if(q)q.textContent=dpQ(dpRep(n))}
+const DPA={r:()=>({d:'',a:'',l:''}),b:()=>({semok:'',req:'',basis:'',note:''}),m:()=>({outcome:'',method:'',indicator:''})},DPK={r:'rows',b:'bud',m:'meas'};
+function dpList(k,n,t,fn){const I=dpInfo(n,k),key=DPK[t],arr=JSON.parse(JSON.stringify(I[key]||[]));fn(arr);dpSet(dpKey(k),n,o=>{o[key]=arr})}
+function dpInput(a,v){const k=a[0]==='DR'?'14':'13',n=dpD(a[1]),t=a[2];
+ if(t==='f')dpSet(dpKey(k),n,o=>{o.o=o.o||{};o.o[a[3]]=v});
+ else if(DPK[t])dpList(k,n,t,arr=>{if(arr[+a[3]])arr[+a[3]][a[4]]=v});
+ else if(t==='c'||t==='s')dpSet('drp',n,o=>{o[t]=o[t]||{};o[t][a[3]]=v});
+ else dpSet('drp',n,o=>{o[t]=v});
+ dpFoot(n,k)}
 /* Word · 인쇄 문서 모델 */
-function dpDoc(n,k){const I=dpInfo(n),R=k==='14',Rp=dpRep(I.n),H=(v,o={})=>({v:String(v??''),b:1,fill:DK.sky,color:DK.navy,al:'c',...o}),C=(v,o={})=>({v:String(v??''),...o}),V=x=>({v:'',vm:'c'}),Z=v=>String(v??'');
+function dpDoc(n,k){const I=dpInfo(n,k),R=k==='14',Rp=dpRep(I.n),H=(v,o={})=>({v:String(v??''),b:1,fill:DK.sky,color:DK.navy,al:'c',...o}),C=(v,o={})=>({v:String(v??''),...o}),V=()=>({v:'',vm:'c'});
  const T={t:'table',w:[12,16,15,15,14,14,14],cl:300,rows:[]},r=T.rows;
- r.push([H('사업명'),C(`${I.n} 사업 ${R?'결과보고':'계획'}`,{span:6,al:'c',b:1,sz:11})]);
- [['목적',I.purpose],['목표',I.goal],['산출목표',I.output],['기대효과',I.outcome],['세부내용',I.act]].forEach(([a,b])=>r.push([H(a),C(Z(b),{span:6})]));
+ r.push([H('사업명'),C(I.title,{span:6,al:'c',b:1,sz:11})]);
+ [['목적',I.purpose],['목표',I.goal],['산출목표',I.output],['세부내용',I.act]].forEach(([a,b])=>r.push([H(a),C(b,{span:6})]));
  r.push([H('사업내용',{vm:'r'}),H('대상',{span:2}),H('전체실적',{span:2}),H('담당',{span:2})]);
  r.push([V(),C(I.target,{span:2,al:'c'}),C(I.result,{span:2,al:'c'}),C(I.staff,{span:2,al:'c'})]);
  r.push([V(),H('실행일'),H('세부내용',{span:4}),H('장소')]);
- I.rows.forEach(x=>r.push([V(),C(x.d,{al:'c'}),C('- '+x.a,{span:4}),C(x.l,{al:'c'})]));
+ (I.rows.length?I.rows:[{d:'',a:'',l:''}]).forEach(x=>r.push([V(),C(x.d,{al:'c'}),C(x.a?'- '+x.a:'',{span:4}),C(x.l,{al:'c'})]));
  if(R){const S=dpSettle(I,Rp);r.push([H('결산',{vm:'r'}),C(`- 예산과목 : 사업비 - ${I.n}`,{span:6})]);r.push([V(),H('세부내용'),H('예산'),H('산출 내용',{span:2}),H('결산'),H('잔액')]);
   (S.rows.length?S.rows:[{semok:'',b:'',c:'',s:'',bal:''}]).forEach(x=>r.push([V(),C(x.semok,{al:'c'}),C(dpW(x.b),{al:'r'}),C(x.c,{span:2}),C(dpW(x.s),{al:'r'}),C(dpW(x.bal),{al:'r'})]));
   r.push([V(),H('총액'),C(dpW(S.tb),{al:'r',b:1}),C('-',{span:2,al:'c'}),C(dpW(S.ts),{al:'r',b:1}),C(dpW(S.bal),{al:'r',b:1})]);
@@ -779,20 +796,22 @@ function dpDoc(n,k){const I=dpInfo(n),R=k==='14',Rp=dpRep(I.n),H=(v,o={})=>({v:S
   r.push([H('과정평가'),C(Rp.proc||'\n\n\n',{span:6})]);r.push([H('성과평가'),C(Rp.perf||'\n\n\n',{span:6})]);
   r.push([H('사진',{vm:'r'}),C('\n\n\n\n\n\n\n\n\n',{span:3}),C('\n\n\n\n\n\n\n\n\n',{span:3})]);r.push([V(),C('내용(                              )',{span:3,al:'c'}),C('내용(                              )',{span:3,al:'c'})])}
  else{const tot=I.bud.reduce((a,x)=>a+(Number(x.req)||0),0);r.push([H('예산',{vm:'r'}),C(`- 예산과목 : 사업비 - ${I.n}`,{span:6})]);r.push([V(),H('세부내용'),H('예산'),H('산출 근거',{span:3}),H('비고')]);
-  (I.bud.length?I.bud:[{semok:'',req:'',basis:''}]).forEach(x=>r.push([V(),C(x.semok,{al:'c'}),C(dpW(x.req),{al:'r'}),C(x.basis,{span:3}),C(I.bud.length?'-':'',{al:'c'})]));
+  (I.bud.length?I.bud:[{semok:'',req:'',basis:'',note:''}]).forEach(x=>r.push([V(),C(x.semok,{al:'c'}),C(dpW(x.req),{al:'r'}),C(x.basis,{span:3}),C(x.note,{al:'c'})]));
   r.push([V(),H('총액'),C(dpW(tot),{al:'r',b:1}),C('-',{span:4,al:'c'})]);
   r.push([H('성과평가',{vm:'r'}),H('성과목표',{span:2}),H('측정방법',{span:2}),H('관련지표',{span:2})]);
-  (I.meas.length?I.meas:[{outcome:'',method:'',indicator:''}]).forEach(x=>r.push([V(),C(Z(x.outcome),{span:2}),C(Z(x.method),{span:2}),C(Z(x.indicator),{span:2})]))}
+  (I.meas.length?I.meas:[{outcome:'',method:'',indicator:''}]).forEach(x=>r.push([V(),C(x.outcome,{span:2}),C(x.method,{span:2}),C(x.indicator,{span:2})]))}
  return [{t:'ttl',v:R?'세부결과보고서':'세부사업 실행계획서'},T]}
 function dpDocs(k,all){const ps=all?dpProgs():[dpSel(k)],B=[];ps.forEach((n,i)=>{if(i)B.push({t:'pb'});B.push(...dpDoc(n,k))});return B}
 const dpFn=(k,all)=>{const f=P().f,who=SL(cur)?GN(cur)+'_'+(f.members||''):GN(cur)+(f.team?'_'+f.team:'');return (who+'_'+(all?(k==='14'?'세부결과보고서_전체':'세부사업실행계획서_전체'):dpSel(k)+(k==='14'?'_사업_결과보고':'_사업_계획'))).replace(/[\\/:*?"<>|]/g,'').slice(0,80)}
 const dpSave=o=>typeof dlSave==='function'?dlSave(o):dls.save(o);
 function dpGate(go){const g=cur;if(!g)return;if(isSent(g)){go();return}const ch=sentState(g)==='changed';modal(ch?'고친 내용을 먼저 보내 주세요':'먼저 보내기를 눌러 주세요',ch?'보낸 뒤에 고친 내용이 있어요. 지금 내용을 다시 보내야 Word · 인쇄를 할 수 있어요. 지금 보낼까요?':`Word · 인쇄는 ${GN(g)}의 프로포절을 ${SL(g)?'교수님께':'관리자에게'} 보낸 뒤에 할 수 있어요. 지금 보낼까요?`,[['취소',close],['보내고 저장',async()=>{close();const ok=await sendAdmin(true);if(ok){toast('보냈어요');go()}},1]])}
 document.addEventListener('change',e=>{const s=e.target.closest&&e.target.closest('[data-dpsel]');if(!s)return;const k=s.dataset.dpsel;try{sessionStorage.setItem('swp.dp'+k+'.'+cur,s.value)}catch(x){}dpRefresh(k)});
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dpword],[data-dpall],[data-dppv],[data-dpreset]');if(!b||!cur)return;
- if(b.dataset.dpreset!=null){const n=dpD(b.dataset.dpreset);modal('실행일 예시 다시 넣기','13번 실행일 표를 5번 사업내용에 맞춘 예시(사전 준비 · 수행 · 사후 정리)로 다시 채워요. 지금 쓴 실행일·세부내용·장소는 바뀌어요.',[['취소',close],['다시 넣기',()=>{close();const p=P(),o=p.dpl&&typeof p.dpl==='object'?JSON.parse(JSON.stringify(p.dpl)):{};delete o[n];p.dpl=o;touch('dpl');dpRefresh('13');dpRefresh('14')},1]]);return}
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-dpword],[data-dpall],[data-dppv],[data-dpreset],[data-dpadd],[data-dpdel]');if(!b||!cur)return;
+ if(b.dataset.dpadd!=null){const [k,E,t]=b.dataset.dpadd.split(':');dpList(k,dpD(E),t,arr=>arr.push(DPA[t]()));dpRefresh(k);return}
+ if(b.dataset.dpdel!=null){const [k,E,t,i]=b.dataset.dpdel.split(':'),n=dpD(E);dpList(k,n,t,arr=>arr.splice(+i,1));if(k==='14'&&t==='b')dpSet('drp',n,o=>{['c','s'].forEach(x=>{const m=o[x]||{},q={};Object.keys(m).forEach(j=>{const jj=+j;if(jj<+i)q[jj]=m[j];else if(jj>+i)q[jj-1]=m[j]});o[x]=q})});dpRefresh(k);return}
+ if(b.dataset.dpreset!=null){const [k,E]=b.dataset.dpreset.split(':'),n=dpD(E),R=k==='14';modal(R?'13번 내용으로 되돌리기':'자동 내용으로 되돌리기',R?'14번에서 고친 사업명·목적·목표·사업내용·실행일·예산 칸을 13번 계획서 내용으로 되돌려요. 결산 금액·산출 내용·평가 칸은 그대로 남아요.':'13번에서 고친 내용을 모두 지우고 4·5·7·8번 내용과 실행일 예시로 다시 채워요.',[['취소',close],['되돌리기',()=>{close();const p=P(),key=dpKey(k),o=p[key]&&typeof p[key]==='object'?JSON.parse(JSON.stringify(p[key])):{};if(R){if(o[n]){delete o[n].o;delete o[n].rows;delete o[n].bud}}else delete o[n];p[key]=o;touch(key);dpRefresh('13');dpRefresh('14')},1]]);return}
  const k=b.dataset.dpword||b.dataset.dpall||b.dataset.dppv,all=b.dataset.dpall!=null;
- dpGate(async()=>{const B=dpDocs(k,all&&true),TT=k==='14'?'세부결과보고서':'세부사업 실행계획서';
+ dpGate(async()=>{const B=dpDocs(k,all),TT=k==='14'?'세부결과보고서':'세부사업 실행계획서';
   if(b.dataset.dppv!=null){openPV(null,{B,title:TT,fn:dpFn(k,all),noDeck:1,portrait:1});return}
   try{await dpSave({filename:dpFn(k,all)+'.docx',data:zipStore(docxFiles(B,TT,1))});toast('Word 파일을 저장했어요')}catch(x){const c=x?.code;if(c==='declined'||x?.name==='AbortError')return;toast(c==='host_unavailable'?'이 앱에서는 파일을 저장할 수 없어요. 브라우저나 컴퓨터에서 열어 저장해 주세요.':'파일을 저장하지 못했어요.')}})});
 
