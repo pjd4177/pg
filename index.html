@@ -890,7 +890,7 @@ function frHTML(){if(!dpProgs().length)return `${tipH('4. 사업 목적 및 목�
 <div class="dpsel"><label for="frdate">작성날짜</label><input id="frdate" type="date" class="in" data-p="FR:_:date" value="${esc((frO().o||{}).date||'')}" style="max-width:220px"></div>${F('name','사업명')}${Hh('1. 프로그램 개요')}${frFixed()}<div class="g2">${F('when','3) 일시')}${F('place','4) 장소','13·14번 장소 칸을 쓰면 자동으로 들어가요')}</div>${F('target','5) 대상')}
 ${Hh('2. 내용')}${F('sched','1) 일정','',1)}${F('staff','2) 인력 및 역할','',1)}
 ${Hh('3. 결산')}${st}${F('settle','결산 설명')}
-${Hh('4. 평가')}${F('proc','1) 과정평가 (기존 표를 옮긴 평가가 아닌, 세부항목별 심화된 평가)','',1)}<p class="plh" style="margin:10px 0 6px">2) 자원투입의 평가</p>${F('resP','(1) 인력투입')}${F('resF','(2) 시설과 기자재 투입')}${F('resX','(3) 외부자원활동',' ')}${F('qty','3) 양적평가')}${F('sat','4) 만족도평가','만족도 조사를 하지 않았으면 비워 두세요 (Word에서 빠져요)')}${F('perf','5) 성과평가','',1)}
+${Hh('4. 평가')}${F('proc','1) 과정평가 (기존 표를 옮긴 평가가 아닌, 세부항목별 심화된 평가)','',1)}<p class="plh" style="margin:10px 0 6px">2) 자원투입의 평가</p>${F('resP','(1) 인력투입')}${F('resF','(2) 시설과 기자재 투입',' ')}${F('resX','(3) 외부자원활동',' ')}${F('qty','3) 양적평가')}${F('sat','4) 만족도평가','만족도 조사를 하지 않았으면 비워 두세요 (Word에서 빠져요)')}${F('perf','5) 성과평가','',1)}
 ${Hh('5. 총평 및 제언')}${F('sum','총평 및 제언','',1)}${Hh('6. 사진')}<p class="dpno">사진은 Word로 저장하거나 인쇄한 뒤 붙여요. Word에는 사진 칸 4개가 비어 있어요.</p>
 <div class="gtool dpbt"><button class="tb pri" data-frword>결과보고서 Word로 저장</button><button class="tb" data-frpv>미리보기 · 인쇄</button><button class="mini" data-frreset>자동 내용으로 되돌리기</button></div>`}
 function frDoc(){const v=frVal(),B=[],ps=dpProgs(),I=ps.map(n=>dpInfo(n,'14')),S=I.map(x=>dpSettle(x,dpRep(x.n))),H=(x,o={})=>({v:String(x??''),b:1,fill:DK.sky,color:DK.navy,al:'c',...o}),C=(x,o={})=>({v:String(x??''),...o});
