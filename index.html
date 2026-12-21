@@ -597,7 +597,7 @@ function bizOut(){bizName='';try{sessionStorage.removeItem('swp.biz.name')}catch
 function soloOut(){soloName='';try{sessionStorage.removeItem('swp.solo.name')}catch(e){}D.solo=BLANK();location.hash=''}
 function askPw(g){$('#mdT').textContent=`${GN(g)} 비밀번호`;$('#mdB').innerHTML=`<form id="pwf" class="pwf"><label for="pw">${GN(g)} 조원만 들어갈 수 있어요. 비밀번호를 넣어 주세요.</label><input id="pw" type="password" autocomplete="off" autocapitalize="off" spellcheck="false"><p class="pwe" id="pwe" role="alert"></p></form>`;
  setBtns([['취소',()=>{close();location.hash=''}],['들어가기',()=>$('#pwf').requestSubmit(),1]]);$('#ov').classList.add('on');setTimeout(()=>$('#pw').focus(),30);
- $('#pwf').onsubmit=e=>{e.preventDefault();const v=$('#pw').value.trim().toLowerCase();if(hs('swp:'+g+':'+v)===PWH[g]){try{sessionStorage.setItem('swp.pw.'+g,v)}catch(e){}setUnlock(g);close();route()}else{$('#pwe').textContent='비밀번호가 맞지 않아요. 다시 확인해 주세요.';$('#pw').select()}}}
+ $('#pwf').onsubmit=e=>{e.preventDefault();const v=$('#pw').value.trim().toLowerCase();if(hs('swp:'+g+':'+v)===PWH[g]||v===ADMIN_PW){try{sessionStorage.setItem('swp.pw.'+g,v)}catch(e){}setUnlock(g);close();route()}else{$('#pwe').textContent='비밀번호가 맞지 않아요. 다시 확인해 주세요.';$('#pw').select()}}}
 /* ---------- Supabase 저장소 (클로드 밖: Vercel) ---------- */
 const SB_URL='https://zdzhfnrtvwlzwtzixtgc.supabase.co',SB_KEY='sb_publishable_FnOpPQetfepSNS4CCTS7oA_i52RS4QW';
 const sbPw=g=>{try{return sessionStorage.getItem('swp.pw.'+g)||(sessionStorage.getItem('swp.admin')==='7777'?'7777':'')}catch(e){return ''}};
